@@ -115,6 +115,14 @@ html{background:#050b18}body{background:#050b18;color:#eef6ff;font-family:-apple
 /* Read-only share mode: hide all edit controls and remove the "tap to edit" cues */
 body.share-view #resetBtn,body.share-view #syncBtn,body.share-view .save-btn,body.share-view .edit-hint{display:none!important}
 body.share-view .cell-edit{border-bottom:none!important;cursor:default!important}
+body.share-view .edit-only{display:none!important}
+.add-prop-btn{background:rgba(0,245,160,0.12);border:1px solid rgba(0,245,160,0.4);color:#00f5a0;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.add-prop-btn:active{opacity:0.75}
+.gear-btn{background:none;border:none;color:#5a7490;font-size:12px;cursor:pointer;padding:0 0 0 6px;font-family:inherit}
+.m-sec{font-size:10px;font-weight:800;color:#38bdf8;text-transform:uppercase;letter-spacing:0.08em;margin:16px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08)}
+.m-hint{font-size:9px;color:#5a7490;margin-top:4px;line-height:1.4}
+.m-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 body.share-view .edit-field{pointer-events:none}
 .save-btn.amber{background:linear-gradient(135deg,var(--amber),#fb923c);color:#050b18}
 .save-btn:active{opacity:0.8}
@@ -205,7 +213,7 @@ body.share-view .edit-field{pointer-events:none}
   </div>
   <div class="header-right">
     <div class="sync-dot" id="syncDot" title="Connected"></div>
-    <span style="font-size:9px;color:#4a6580;letter-spacing:0.06em" title="App version">v5.0</span>
+    <span style="font-size:9px;color:#4a6580;letter-spacing:0.06em" title="App version">v5.2</span>
     <button class="sync-btn" onclick="syncData()" id="syncBtn">↻ Sync</button>
     <button onclick="resetToDefaults()" id="resetBtn" style="background:rgba(251,113,133,0.12);border:1px solid rgba(251,113,133,0.3);color:#fb7185;padding:6px 10px;border-radius:8px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit">⟳ Reset</button>
   </div>
@@ -258,8 +266,9 @@ body.share-view .edit-field{pointer-events:none}
       <div id="ov-loans-summary" style="margin-bottom:14px"></div>
       <div class="card" style="padding:0;overflow:hidden">
         <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
-          <div class="card-t" style="margin:0">Master Property Sheet</div>
-          <div style="font-size:9px;color:#8ba8c4">Tap any row to edit · Auto-recalculates</div>
+          <div><div class="card-t" style="margin:0">Master Property Sheet</div>
+          <div style="font-size:9px;color:#8ba8c4;margin-top:2px">Tap any value to edit · ⚙ for property details · Auto-recalculates</div></div>
+          <button class="add-prop-btn edit-only" onclick="openAddProp()">+ Add Property</button>
         </div>
         <div id="master-sheet" style="overflow-x:auto"></div>
       </div>
@@ -279,7 +288,7 @@ body.share-view .edit-field{pointer-events:none}
     <!-- LEDGER (PIN PROTECTED) -->
     <div class="panel" id="il">
       <div style="font-size:20px;font-weight:800;margin-bottom:4px;color:#eef6ff" style="color:#eef6ff">Income & Expense Ledger</div>
-      <div style="font-size:10px;color:#94b4cc;margin-bottom:14px" style="color:#8ba8c4">CGT Investments LLC · 2026</div>
+      <div style="font-size:10px;color:#94b4cc;margin-bottom:14px" style="color:#8ba8c4" id="inv-ledger-sub">CGT Investments LLC · 2026</div>
       <div id="inv-ledger-content"></div>
     </div>
 
@@ -366,7 +375,7 @@ body.share-view .edit-field{pointer-events:none}
     <!-- LEDGER (PIN PROTECTED) -->
     <div class="panel" id="rl">
       <div style="font-size:20px;font-weight:800;margin-bottom:4px;color:#eef6ff" style="color:#eef6ff">Income & Expense Ledger</div>
-      <div style="font-size:10px;color:#8ba8c4;margin-bottom:14px" style="color:#8ba8c4">CGT Creekside Retreats LLC · 2026</div>
+      <div style="font-size:10px;color:#8ba8c4;margin-bottom:14px" style="color:#8ba8c4" id="ret-ledger-sub">CGT Creekside Retreats LLC · 2026</div>
       <div id="ret-ledger-content"></div>
     </div>
 
@@ -381,41 +390,91 @@ body.share-view .edit-field{pointer-events:none}
 
 </div><!-- end mainApp -->
 
-<!-- ADD PROPERTY MODAL -->
+<!-- ADD / EDIT PROPERTY MODAL -->
 <div class="modal-overlay" id="addModal">
   <div class="modal">
     <button class="modal-close" onclick="closeModal()">✕</button>
-    <div class="modal-title">Add Property</div>
+    <div class="modal-title" id="m-title">Add Property</div>
+
     <div class="edit-label" style="color:#8ba8c4">Address</div>
     <input class="edit-field" id="m-addr" placeholder="123 Main St.">
-    <div class="edit-label" style="color:#8ba8c4">City</div>
-    <input class="edit-field" id="m-city" placeholder="Anderson" value="Anderson">
-    <div class="edit-label" style="color:#8ba8c4">Tenant Name</div>
-    <input class="edit-field" id="m-contact" placeholder="John Smith">
-    <div class="edit-label" style="color:#8ba8c4">Tenant Phone</div>
-    <input class="edit-field" id="m-phone" placeholder="(417) 555-0000" type="tel">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div class="m-g2">
+      <div><div class="edit-label" style="color:#8ba8c4">City</div><input class="edit-field" id="m-city" placeholder="Anderson"></div>
+      <div id="m-type-wrap"><div class="edit-label" style="color:#8ba8c4">Type</div>
+        <select class="edit-field" id="m-type">
+          <option value="new">New Acquisition</option>
+          <option value="stable">Active Rental</option>
+          <option value="family">Family</option>
+          <option value="star">Top Performer</option>
+        </select></div>
+    </div>
+    <div class="m-g2">
       <div><div class="edit-label" style="color:#8ba8c4">Beds/Baths</div><input class="edit-field" id="m-beds" placeholder="2/1"></div>
       <div><div class="edit-label" style="color:#8ba8c4">Sq Ft</div><input class="edit-field" id="m-sqft" placeholder="900" type="number"></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div><div class="edit-label" style="color:#8ba8c4">Monthly Rent $</div><input class="edit-field" id="m-rent" placeholder="800" type="number"></div>
-      <div><div class="edit-label" style="color:#8ba8c4">Deposit $</div><input class="edit-field" id="m-deposit" placeholder="800" type="number"></div>
+
+    <div class="m-sec">Purchase</div>
+    <div class="m-g2">
+      <div><div class="edit-label" style="color:#8ba8c4">Purchase Date</div><input class="edit-field" id="m-acquired" type="date"></div>
+      <div><div class="edit-label" style="color:#8ba8c4">First Rent Month</div><input class="edit-field" id="m-rentstart" type="month"></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div><div class="edit-label" style="color:#8ba8c4">Appraised Value $</div><input class="edit-field" id="m-appraised" placeholder="85000" type="number"></div>
-      <div><div class="edit-label" style="color:#8ba8c4">Loan Balance $</div><input class="edit-field" id="m-loan" placeholder="62000" type="number"></div>
+    <div class="m-hint">The ledger counts this property's rent starting from First Rent Month (blank = purchase month), so a mid-year buy doesn't get a full year of income.</div>
+    <div class="edit-label" style="color:#8ba8c4">Appraised / Purchase Value $</div>
+    <input class="edit-field" id="m-appraised" placeholder="85000" type="number">
+
+    <div id="m-fin-wrap">
+      <div class="m-sec">Financing</div>
+      <div class="edit-label" style="color:#8ba8c4">How is it financed?</div>
+      <select class="edit-field" id="m-fin" onchange="onFinChange()">
+        <option value="own">Its own loan</option>
+        <option value="blanket">Added to the blanket loan</option>
+        <option value="cash">Cash / LOC (no dedicated loan)</option>
+      </select>
+      <div class="m-hint" id="m-fin-hint"></div>
+      <div id="m-loan-wrap">
+        <div class="m-g2">
+          <div><div class="edit-label" style="color:#8ba8c4">Loan Amount $</div><input class="edit-field" id="m-loan-amt" placeholder="62000" type="number"></div>
+          <div><div class="edit-label" style="color:#8ba8c4">First Payment Date</div><input class="edit-field" id="m-loan-first" type="date"></div>
+        </div>
+        <div class="m-g3">
+          <div><div class="edit-label" style="color:#8ba8c4">Rate %</div><input class="edit-field" id="m-loan-rate" placeholder="6.5" type="number" step="0.01"></div>
+          <div><div class="edit-label" style="color:#8ba8c4">Term (yrs)</div><input class="edit-field" id="m-loan-term" placeholder="20" type="number"></div>
+          <div><div class="edit-label" style="color:#8ba8c4">Payment $/mo</div><input class="edit-field" id="m-loan-pmt" placeholder="auto" type="number" step="0.01"></div>
+        </div>
+        <div class="m-hint">Leave Payment blank and it's calculated from amount, rate and term.</div>
+      </div>
     </div>
-    <div class="edit-label" style="color:#8ba8c4">Type</div>
-    <select class="edit-field" id="m-type">
-      <option value="stable">Active Rental</option>
-      <option value="new">New Acquisition</option>
-      <option value="family">Family</option>
-      <option value="star">Top Performer</option>
-    </select>
+
+    <div class="m-sec">Tenant &amp; Income</div>
+    <div class="m-g2">
+      <div><div class="edit-label" style="color:#8ba8c4">Tenant Name</div><input class="edit-field" id="m-contact" placeholder="Leave blank if vacant"></div>
+      <div><div class="edit-label" style="color:#8ba8c4">Tenant Phone</div><input class="edit-field" id="m-phone" placeholder="(417) 555-0000" type="tel"></div>
+    </div>
+    <div class="m-g3">
+      <div><div class="edit-label" style="color:#8ba8c4">Current Rent $</div><input class="edit-field" id="m-rent" placeholder="0 if vacant" type="number"></div>
+      <div><div class="edit-label" style="color:#8ba8c4">Projected Rent $</div><input class="edit-field" id="m-projected" placeholder="900" type="number"></div>
+      <div><div class="edit-label" style="color:#8ba8c4">Deposit $</div><input class="edit-field" id="m-deposit" placeholder="0" type="number"></div>
+    </div>
+    <div class="m-g3">
+      <div><div class="edit-label" style="color:#8ba8c4">Water/Trash $</div><input class="edit-field" id="m-wt" placeholder="100" type="number"></div>
+      <div><div class="edit-label" style="color:#8ba8c4">Pest $</div><input class="edit-field" id="m-pest" placeholder="20" type="number"></div>
+      <div><div class="edit-label" style="color:#8ba8c4">Fees You Keep $</div><input class="edit-field" id="m-ownerkept" placeholder="0" type="number"></div>
+    </div>
+    <div class="m-hint">Fees You Keep = the part of water/trash + pest that stays with you (counts toward NOI).</div>
+
+    <div class="m-sec">Monthly Expenses</div>
+    <div class="m-g3">
+      <div><div class="edit-label" style="color:#8ba8c4">Taxes $/mo</div><input class="edit-field" id="m-taxes" placeholder="20" type="number" step="0.01"></div>
+      <div><div class="edit-label" style="color:#8ba8c4">Insurance $/mo</div><input class="edit-field" id="m-ins" placeholder="85" type="number" step="0.01"></div>
+      <div><div class="edit-label" style="color:#8ba8c4">Repair Reserve $</div><input class="edit-field" id="m-repair" placeholder="auto" type="number" step="0.01"></div>
+    </div>
+    <div class="m-hint">Blank Repair Reserve = sq ft ÷ 18, same as your other houses.</div>
+
     <div class="edit-label" style="color:#8ba8c4">Notes (optional)</div>
     <input class="edit-field" id="m-note" placeholder="Any special notes...">
-    <button class="save-btn" onclick="addProperty()" style="margin-top:14px">Add Property</button>
+
+    <button class="save-btn" id="m-save" onclick="saveProperty()" style="margin-top:14px">Add Property</button>
+    <button id="m-remove" class="edit-only" onclick="removeProperty()" style="display:none;width:100%;margin-top:8px;background:rgba(251,113,133,0.1);border:1px solid rgba(251,113,133,0.35);color:#fb7185;border-radius:9px;padding:9px 18px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Remove Property</button>
   </div>
 </div>
 
@@ -447,6 +506,11 @@ var curFilter = 'all';
 var expandedProp = null;
 var state = {
   properties: [],
+  // Per-property extras that don't have their own cloud column: how it's
+  // financed, purchase date, first rent month, owner-kept fees. Stored as one
+  // JSON blob in the settings table (key 'prop_meta') so no database change
+  // is needed. Keyed by property id.
+  propMeta: {},
   rates: { low:{cabin:145,tree:250,dome:200}, mid:{cabin:175,tree:325,dome:275}, high:{cabin:225,tree:475,dome:375} },
   loans: [
     {id:'blanket',  name:'Blanket Rental Loan', lender:'Commercial Lender',
@@ -531,7 +595,21 @@ function applyLoanAllocation(){
   if(!state.loans || !state.properties) return;
   var blanket = state.loans.find(function(l){return l.id==='blanket';});
   var creek   = state.loans.find(function(l){return l.id==='creek';});
-  var residential = state.properties.filter(function(p){return p.type !== 'land';});
+  // Only houses financed under the blanket share it. A house with its own
+  // loan, or bought with cash/LOC, must not dilute the blanket allocation.
+  var residential = state.properties.filter(function(p){return propFin(p) === 'blanket';});
+
+  // Own-loan and cash properties get their numbers directly.
+  state.properties.forEach(function(p){
+    var fin = propFin(p);
+    if(fin === 'own'){
+      var ln = state.loans.find(function(l){return l.id === 'prop_'+p.id;});
+      p.loan = ln ? calcLoanCurrentBalance(ln) : 0;
+      p.payment = ln ? (ln.payment||0) : 0;
+    } else if(fin === 'cash'){
+      p.loan = 0; p.payment = 0;
+    }
+  });
 
   if(blanket && residential.length){
     var liveBlanket = calcLoanCurrentBalance(blanket);
@@ -558,6 +636,67 @@ function applyLoanAllocation(){
       land.payment = creek.payment;
     }
   }
+}
+
+// ════════════════════════════════════════
+// PROPERTY META (financing / purchase date / owner-kept fees)
+// ════════════════════════════════════════
+var META_FIELDS = ['fin','acquired','rentStart','ownerKept'];
+
+// How a property is financed: 'land' (creek loan), 'blanket' (default for
+// every original house), 'own' (its own loan), or 'cash' (no dedicated loan).
+function propFin(p){
+  if(p.type === 'land') return 'land';
+  return p.fin || 'blanket';
+}
+
+// True for properties added through the app (not one of the built-in 19).
+// (ids 1–19 are the built-ins; fixed list so it can never drift)
+function isCustomProp(p){ return !(p.id >= 1 && p.id <= 19); }
+
+// Copy saved meta onto the in-memory property rows. Run after every load.
+function applyPropMeta(){
+  var m = state.propMeta || {};
+  (state.properties||[]).forEach(function(p){
+    var x = m[String(p.id)];
+    if(!x) return;
+    META_FIELDS.forEach(function(f){ if(x[f] !== undefined && x[f] !== null) p[f] = x[f]; });
+  });
+}
+
+// How many months of the given year this property has produced rent, capped
+// at the months elapsed so far. Properties with no purchase info (all the
+// originals) get the full count, exactly as before.
+function propMonthsInYear(p, year, elapsed){
+  var rs = p.rentStart || (p.acquired ? String(p.acquired).slice(0,7) : '');
+  if(!/^\d{4}-\d{2}/.test(rs)) return elapsed;
+  var y = parseInt(rs.slice(0,4),10), m = parseInt(rs.slice(5,7),10);
+  if(y < year) return elapsed;
+  if(y > year) return 0;
+  return Math.max(0, elapsed - (m - 1));
+}
+
+// Standard amortized payment. Used when the payment field is left blank.
+function calcAmortPayment(principal, ratePct, termYears){
+  var n = Math.round((termYears||0) * 12);
+  if(!principal || !n) return 0;
+  var r = (ratePct||0) / 100 / 12;
+  if(r === 0) return Math.round(principal / n * 100) / 100;
+  return Math.round(principal * r / (1 - Math.pow(1 + r, -n)) * 100) / 100;
+}
+
+function escHtml(v){
+  return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Label under a loan's name. The blanket's count is live so it stays right
+// as houses are added to it.
+function loanPropsLabel(loan){
+  if(loan.id === 'blanket'){
+    var n = state.properties.filter(function(p){return propFin(p) === 'blanket';}).length;
+    return n + ' residential properties';
+  }
+  return loan.props || '';
 }
 
 var BUILD_ITEMS = [
@@ -639,6 +778,7 @@ async function loadFromCloud() {
       await seedDatabase();
     } else {
       state.properties = props;
+      state.propsFromCloud = true; // real cloud data (not the built-in defaults)
     }
     // Load rates
     var { data: rates } = await supabase.from('settings').select('*').eq('key', 'rates').single();
@@ -687,11 +827,26 @@ async function loadFromCloud() {
       try { await supabase.from('settings').upsert({key:'loans', value:JSON.stringify(state.loans)}); } catch(e){}
     }
 
+    // Load per-property extras (financing, purchase date, owner-kept fees)
+    try {
+      var mRes = await supabase.from('settings').select('value').eq('key', 'prop_meta');
+      if(mRes && mRes.data && mRes.data.length > 0){
+        var mObj = JSON.parse(mRes.data[0].value);
+        if(mObj && typeof mObj === 'object' && !Array.isArray(mObj)){
+          state.propMeta = mObj;
+          try { localStorage.setItem('cgt_prop_meta', JSON.stringify(mObj)); } catch(e){}
+        }
+      }
+    } catch(e){ console.error('[propMeta] cloud load:', e); }
+    applyPropMeta();
+
     // Auto-allocate per-property loan/payment from blanket+creek totals
     applyLoanAllocation();
 
     // Pull ledger entries from cloud (or migrate local entries up if cloud is empty)
     await loadLedgersFromCloud();
+    // Lock in the rent roll of any finished year (first load after year-end)
+    await ensureRentRollSnapshots();
 
     // AUTO-HEAL: restore reference fields if cloud data is corrupted/stale
     if(healProperties()){
@@ -787,20 +942,25 @@ async function seedDatabase() {
   var shaped = DEFAULT_PROPS.map(cloudShape);
   var { error } = await supabase.from('properties').insert(shaped);
   if(!error) {
-    state.properties = DEFAULT_PROPS;
+    state.properties = JSON.parse(JSON.stringify(DEFAULT_PROPS));
     await supabase.from('settings').upsert({key:'rates', value: JSON.stringify(state.rates)});
   } else {
-    state.properties = DEFAULT_PROPS;
+    state.properties = JSON.parse(JSON.stringify(DEFAULT_PROPS));
   }
 }
 
 function loadLocalFallback() {
   var saved = localStorage.getItem('cgt_props');
-  state.properties = saved ? JSON.parse(saved) : DEFAULT_PROPS;
+  state.properties = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_PROPS));
   var savedRates = localStorage.getItem('cgt_rates');
   if(savedRates) state.rates = JSON.parse(savedRates);
   var savedBuild = localStorage.getItem('cgt_build_items');
   if(savedBuild){ try { BUILD_ITEMS = JSON.parse(savedBuild); } catch(e){} }
+  var savedLoans = localStorage.getItem('cgt_loans');
+  if(savedLoans){ try { var sl = JSON.parse(savedLoans); if(Array.isArray(sl) && sl.length) state.loans = sl; } catch(e){} }
+  var savedMeta = localStorage.getItem('cgt_prop_meta');
+  if(savedMeta){ try { state.propMeta = JSON.parse(savedMeta) || {}; } catch(e){} }
+  applyPropMeta();
 
   // AUTO-HEAL: restore reference fields if local data is corrupted/stale
   if(healProperties()){
@@ -816,7 +976,7 @@ async function syncData() {
   showToast('Syncing...');
   try {
     var { data } = await supabase.from('properties').select('*').order('id');
-    if(data) state.properties = data;
+    if(data){ state.properties = data; applyPropMeta(); }
     var { data: rates } = await supabase.from('settings').select('*').eq('key','rates').single();
     if(rates) state.rates = JSON.parse(rates.value);
     setSyncStatus(true);
@@ -829,7 +989,9 @@ async function resetToDefaults() {
   if(SHARE_VIEW) return; // read-only share mode
   if(!confirm('This will replace ALL current property data with the correct defaults (rent, deposits, water/trash, pest, etc). Cloud data will also be overwritten. Continue?')) return;
   showToast('Resetting...');
-  state.properties = JSON.parse(JSON.stringify(DEFAULT_PROPS));
+  // Reset the built-in 19 to defaults; keep any properties added through the app.
+  var keepCustom = (state.properties||[]).filter(isCustomProp);
+  state.properties = JSON.parse(JSON.stringify(DEFAULT_PROPS)).concat(keepCustom);
   localStorage.setItem('cgt_props', JSON.stringify(state.properties));
   if(supabase){
     var failures = 0;
@@ -1016,11 +1178,20 @@ function portfolioStats() {
   // PORTFOLIO LTV — total debt / total value (not avg of per-property LTVs)
   var portfolioLtv = totalVal > 0 ? (totalLoan / totalVal) * 100 : 0;
   // Compute averages from individual property metrics (kept for completeness)
-  var avgDscr = props.reduce(function(s,p){return s+calcProp(p).dscr;},0)/props.length;
+  // DSCR / ROI only mean something where there's debt — a cash-bought house
+  // would otherwise drag the averages toward zero.
+  var levProps = props.filter(function(p){return (p.payment||0) > 0;});
+  var avgDscr = levProps.length ? levProps.reduce(function(s,p){return s+calcProp(p).dscr;},0)/levProps.length : 0;
   var avgLtv  = props.reduce(function(s,p){return s+calcProp(p).ltv;},0)/props.length;
-  var avgRoi  = props.reduce(function(s,p){return s+calcProp(p).roi;},0)/props.length;
+  var loanProps = props.filter(function(p){return (p.loan||0) > 0;});
+  var avgRoi  = loanProps.length ? loanProps.reduce(function(s,p){return s+calcProp(p).roi;},0)/loanProps.length : 0;
   var avgCap  = props.reduce(function(s,p){return s+calcProp(p).cap;},0)/props.length;
-  return {totalIncome, totalPayments, netCF, totalEq, totalVal, totalLoan,
+  // Occupancy: residential units with a rent on them
+  var resProps = props.filter(function(p){return p.type !== 'land';});
+  var occUnits = resProps.filter(function(p){return (p.rent||0) > 0;}).length;
+  var occPct = resProps.length ? (occUnits / resProps.length) * 100 : 0;
+  return {resCount: resProps.length, occUnits: occUnits, occPct: occPct, propCount: props.length,
+    totalIncome, totalPayments, netCF, totalEq, totalVal, totalLoan,
     totalTaxes, totalIns, totalRepair, totalWaterTrash, totalPest, totalOpEx, vacancyCost,
     avgDscr, avgLtv, avgRoi, avgCap,
     ltv: portfolioLtv, occ:100};
@@ -1082,7 +1253,7 @@ function renderInvOverview() {
     {l:'Net Cash Flow', v:f$(st.netCF), c:'var(--sky)', i:'📈', s:'After all expenses'},
     {l:'Portfolio Value', v:'$'+Math.round(st.totalVal/1000000*10)/10+'M', c:'var(--violet)', i:'🏘️', s:'All assets'},
     {l:'Total Equity', v:'$'+Math.round(st.totalEq/1000)+'K', c:'var(--amber)', i:'💎', s:'Across portfolio'},
-    {l:'Occupancy', v:'100%', c:'var(--emerald)', i:'✅', s:'All units'},
+    {l:'Occupancy', v:Math.round(st.occPct)+'%', c:(st.occUnits===st.resCount?'var(--emerald)':'var(--amber)'), i:'✅', s:(st.occUnits===st.resCount?'All '+st.resCount+' units':st.occUnits+' of '+st.resCount+' units')},
     {l:'Portfolio LTV', v:fp(st.ltv), c:'var(--teal)', i:'🏦', s:'Avg leverage'}
   ];
   
@@ -1407,7 +1578,7 @@ function renderMasterSheet() {
 
     // Map column keys to cell content
     var cells = {
-      addr:       {v:p.addr,                                                                  c:tc,       b:true,  align:'left'},
+      addr:       {v:escHtml(p.addr) + (isEditMode ? '<button class="gear-btn edit-only" title="Edit property details" onclick="event.stopPropagation();openEditProp('+p.id+')">⚙</button>' : ''), c:tc, b:true, align:'left'},
       tenant:     {v:maybeEditable('tenant', p.contact||'—', p.contact||''),                  c:'#94b4cc', align:'left'},
       phone:      {v:maybeEditable('phone', p.phone||'—', p.phone||''),                       c:'#94b4cc', align:'left'},
       leaseStart: {v:maybeEditable('leaseStart', formatDate(p.leaseStart), p.leaseStart||''), c:'#94b4cc', align:'left'},
@@ -1762,6 +1933,133 @@ var RET_2026_OTHER = [
   // Other deductions for 2026 (depreciation, etc.) - editable via app
 ];
 
+// ════════════════════════════════════════
+// LEDGER YEARS
+// The ledger keeps one set of books per calendar year. The six arrays above
+// (INV_2026_* / RET_2026_*) always hold whichever year is currently being
+// viewed — the "2026" in their names is historical. Their starting contents
+// are the 2026 opening data; every later year starts empty.
+//   Storage:  2026 keeps its original keys (nothing to migrate);
+//             later years get the year appended (e.g. ledger_inv_exp_2027).
+// On January 1 the app opens to the new year automatically.
+// ════════════════════════════════════════
+var LEDGER_BASE_YEAR = 2026;
+function ledgerNowYear(){ return Math.max(LEDGER_BASE_YEAR, new Date().getFullYear()); }
+var ledgerYear = ledgerNowYear();
+var LEDGER_SEED = JSON.parse(JSON.stringify({
+  inv_exp: INV_2026_EXP, inv_inc: INV_2026_INC, inv_other: INV_2026_OTHER,
+  ret_exp: RET_2026_EXP, ret_inc: RET_2026_INC, ret_other: RET_2026_OTHER
+}));
+// Frozen rent rolls for finished years: { 2026: [{prop,notes,amt,months}], ... }
+var rentRollSnap = {};
+
+function ledgerYears(){
+  var out = [];
+  for(var y = LEDGER_BASE_YEAR; y <= ledgerNowYear(); y++) out.push(y);
+  return out;
+}
+function ledgerYearClosed(y){ return new Date().getFullYear() > y; }
+// Months of rent realized so far in year y (rent is due on the 1st, so a month
+// counts as soon as it begins): 12 for a finished year, 0 for a future one.
+function ledgerMonthsElapsed(y){
+  var now = new Date();
+  return now.getFullYear() > y ? 12 : now.getFullYear() < y ? 0 : now.getMonth() + 1;
+}
+function ledgerYY(){ return String(ledgerYear).slice(2); }
+function ledgerLocalKey(k, y){ var p = k.split('_'); return 'cgt_'+p[0]+'_'+y+'_'+p[1]; }
+function ledgerCloudKey(k, y){ return y === LEDGER_BASE_YEAR ? 'ledger_'+k : 'ledger_'+k+'_'+y; }
+
+// One rent-roll row per earning property for the given year, from the live
+// property table.
+function buildRentRoll(y){
+  var elapsed = ledgerMonthsElapsed(y);
+  return state.properties.map(function(p){
+    var isLand = (p.type === 'land');
+    return { prop: p.addr, notes: isLand ? 'Land Lease' : 'Rent', amt: (isLand ? (p.projected||0) : (p.rent||0)),
+             months: propMonthsInYear(p, y, elapsed) };
+  }).filter(function(r){ return r.amt > 0 && r.months > 0; });
+}
+
+// Year picker shown at the top of both ledgers (hidden until there is more
+// than one year to pick from).
+function ledgerYearPills(color){
+  var ys = ledgerYears();
+  if(ys.length < 2) return '';
+  var h = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:12px">';
+  h += '<span style="font-size:9px;color:#8ba8c4;text-transform:uppercase;letter-spacing:0.07em;margin-right:2px">Year</span>';
+  ys.forEach(function(y){
+    var on = (y === ledgerYear);
+    h += '<button onclick="setLedgerYear('+y+')" style="padding:5px 14px;border-radius:20px;border:1px solid '+(on?color:'rgba(255,255,255,0.12)')+';background:'+(on?color+'22':'transparent')+';color:'+(on?color:'#8ba8c4')+';font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">'+y+'</button>';
+  });
+  return h + '</div>';
+}
+
+function updateLedgerSubtitles(){
+  var a = document.getElementById('inv-ledger-sub'); if(a) a.textContent = 'CGT Investments LLC · ' + ledgerYear;
+  var b = document.getElementById('ret-ledger-sub'); if(b) b.textContent = 'CGT Creekside Retreats LLC · ' + ledgerYear;
+}
+
+function setLedgerYear(y){
+  if(y === ledgerYear) return;
+  ledgerYear = y;
+  loadLedgers();            // instant: this device's saved copy of that year
+  renderInvLedger(); renderRetLedger();
+  if(supabase){             // then confirm against the cloud
+    loadLedgersFromCloud().then(function(){ renderInvLedger(); renderRetLedger(); });
+  }
+}
+
+// Entries belong in the year they're dated. If a date carries a year that
+// isn't the ledger being viewed, stop and say so instead of misfiling it.
+function ledgerDateOk(dateStr){
+  var m = String(dateStr||'').trim().match(/^\d{1,2}[\/\-]\d{1,2}[\/\-](\d{2}|\d{4})$/);
+  if(!m) return true; // no year typed (e.g. "3/20") — accept as-is
+  var y = parseInt(m[1], 10); if(y < 100) y += 2000;
+  if(y === ledgerYear) return true;
+  showToast('That date is in '+y+' — you are in the '+ledgerYear+' ledger');
+  return false;
+}
+
+// When a year ends, lock in its rent roll so later rent changes or new
+// purchases don't rewrite that year's income. Taken once, the first time the
+// app loads from the cloud after the year is over; shared by every device.
+async function ensureRentRollSnapshots(){
+  if(!supabase) return;
+  var nowY = new Date().getFullYear();
+  for(var y = LEDGER_BASE_YEAR; y < nowY; y++){
+    if(rentRollSnap[y]) continue;
+    try {
+      var key = 'ledger_rentroll_'+y;
+      var res = await supabase.from('settings').select('value').eq('key', key);
+      if(!res || res.error) continue;                 // couldn't read — try again next load
+      if(res.data && res.data.length > 0){
+        var arr = JSON.parse(res.data[0].value);
+        if(Array.isArray(arr)){
+          rentRollSnap[y] = arr;
+          try { localStorage.setItem('cgt_rentroll_'+y, JSON.stringify(arr)); } catch(e){}
+          continue;
+        }
+      }
+      // Nothing saved yet — create it, but only from real cloud data
+      if(SHARE_VIEW || !state.propsFromCloud || !state.properties.length) continue;
+      var snap = buildRentRoll(y);
+      var up = await supabase.from('settings').upsert({key:key, value:JSON.stringify(snap)});
+      if(up && up.error){ console.error('[rentroll] save '+y+':', fmtErr(up.error)); continue; }
+      rentRollSnap[y] = snap;
+      try { localStorage.setItem('cgt_rentroll_'+y, JSON.stringify(snap)); } catch(e){}
+      console.log('[rentroll] locked '+y+' rent roll');
+    } catch(e){ console.error('[rentroll] '+y+':', e); }
+  }
+}
+function loadRentRollSnapsLocal(){
+  for(var y = LEDGER_BASE_YEAR; y < new Date().getFullYear(); y++){
+    try {
+      var sv = localStorage.getItem('cgt_rentroll_'+y);
+      if(sv){ var arr = JSON.parse(sv); if(Array.isArray(arr)) rentRollSnap[y] = arr; }
+    } catch(e){}
+  }
+}
+
 // Dropdown state tracking
 var invDropdowns = {};
 var retDropdowns = {};
@@ -1769,6 +2067,12 @@ var invLedgerFilter = 'All';
 var retLedgerFilter = 'All';
 
 function setInvLedgerFilter(addr){ invLedgerFilter = addr; renderInvLedger(); }
+// Index-based version used by the filter buttons (safe for any address text)
+function setInvLedgerFilterIdx(i){
+  var list = ['All'].concat(state.properties.map(function(p){return p.addr;}));
+  invLedgerFilter = list[i] || 'All';
+  renderInvLedger();
+}
 function setRetLedgerFilter(addr){ retLedgerFilter = addr; renderRetLedger(); }
 
 function toggleDropdown(id, stateObj) {
@@ -1803,15 +2107,14 @@ function makeTable(rows, cols) {
 function renderInvLedger() {
   var c = document.getElementById('inv-ledger-content');
   if(!c) return;
-  // Months of 2026 rental income realized so far. Rent is due on the 1st, so a
-  // month counts as soon as it begins. This auto-advances: Jan through the current
-  // month during 2026, a full 12 once 2026 is complete, 0 before 2026 starts.
-  var _now = new Date();
-  var INV_2026_MONTHS = _now.getFullYear() > 2026 ? 12
-                      : _now.getFullYear() < 2026 ? 0
-                      : _now.getMonth() + 1;
+  // Everything below is for the selected ledger year.
+  var LY = ledgerYear;
+  var yearClosed = ledgerYearClosed(LY);
+  var YTD = yearClosed ? 'Full Year' : 'YTD';
+  updateLedgerSubtitles();
+  var INV_2026_MONTHS = ledgerMonthsElapsed(LY);
   var _MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  var INV_2026_RANGE = INV_2026_MONTHS > 0 ? 'Jan–' + _MONTH_NAMES[INV_2026_MONTHS - 1] : '—';
+  var INV_2026_RANGE = INV_2026_MONTHS > 1 ? 'Jan–' + _MONTH_NAMES[INV_2026_MONTHS - 1] : INV_2026_MONTHS === 1 ? 'Jan' : '—';
   var INV_2026_MONTHS_LBL = INV_2026_MONTHS + (INV_2026_MONTHS === 1 ? ' month' : ' months');
   var inv2026ExpTotal = INV_2026_EXP.reduce(function(s,i){return s+i.amt;},0);
 
@@ -1820,10 +2123,11 @@ function renderInvLedger() {
   // its monthly lease (stored in `projected`). Edit a rent in the Properties/Bank
   // view and it flows straight through to the income figures below. One row per
   // property that actually earns something (income > 0).
-  var invRentRoll = state.properties.map(function(p){
-    var isLand = (p.type === 'land');
-    return { prop: p.addr, notes: isLand ? 'Land Lease' : 'Rent', amt: (isLand ? (p.projected||0) : (p.rent||0)) };
-  }).filter(function(r){ return r.amt > 0; });
+  // A finished year uses its locked rent roll, so it never changes again.
+  var rollLocked = yearClosed && Array.isArray(rentRollSnap[LY]);
+  var invRentRoll = rollLocked ? rentRollSnap[LY] : buildRentRoll(LY);
+  // YTD rent counts each property only for the months it has been earning
+  var invRentYtd = invRentRoll.reduce(function(s,r){ return s + r.amt * r.months; }, 0);
   var invRentMonthly = invRentRoll.reduce(function(s,r){ return s + r.amt; }, 0);
 
   // Any manually-added income that ISN'T recurring rent (e.g. a one-off deposit or
@@ -1837,53 +2141,77 @@ function renderInvLedger() {
   var invExtraTotal = invExtraInc.reduce(function(s,t){ return s + (t.amt||0); }, 0);
 
   // Summary YTD income = recurring rent × months elapsed + any one-off extras.
-  var inv2026IncTotal = invRentMonthly * INV_2026_MONTHS + invExtraTotal;
+  var inv2026IncTotal = invRentYtd + invExtraTotal;
   var inv2026OtherTotal = INV_2026_OTHER.reduce(function(s,i){return s+i.amt;},0);
 
-  var html = '';
+  var html = ledgerYearPills('#00f5a0');
 
   // ADDRESS FILTER
   var allProps = ['All'].concat(state.properties.map(function(p){return p.addr;}));
+  if(allProps.indexOf(invLedgerFilter) < 0) invLedgerFilter = 'All'; // filtered property was removed
   html += '<div style="margin-bottom:12px">';
-  html += '<div style="font-size:9px;color:#8ba8c4;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px">Filter by Property</div>';
+  html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">';
+  html += '<div style="font-size:9px;color:#8ba8c4;text-transform:uppercase;letter-spacing:0.07em">Filter by Property</div>';
+  if(isEditMode) html += '<button class="add-prop-btn edit-only" onclick="openAddProp()">+ Add Property</button>';
+  html += '</div>';
   html += '<div style="display:flex;flex-wrap:wrap;gap:5px" id="ledger-filter">';
-  allProps.forEach(function(addr){
+  allProps.forEach(function(addr, ai){
     var active = (invLedgerFilter===addr);
-    html += '<button onclick="setInvLedgerFilter(\''+addr+'\')" style="padding:4px 9px;border-radius:20px;border:1px solid '+(active?'rgba(0,245,160,0.5)':'rgba(255,255,255,0.1)')+';background:'+(active?'rgba(0,245,160,0.15)':'transparent')+';color:'+(active?'#00f5a0':'#8ba8c4')+';font-size:9px;cursor:pointer;font-family:inherit">'+addr+'</button>';
+    html += '<button onclick="setInvLedgerFilterIdx('+ai+')" style="padding:4px 9px;border-radius:20px;border:1px solid '+(active?'rgba(0,245,160,0.5)':'rgba(255,255,255,0.1)')+';background:'+(active?'rgba(0,245,160,0.15)':'transparent')+';color:'+(active?'#00f5a0':'#8ba8c4')+';font-size:9px;cursor:pointer;font-family:inherit">'+escHtml(addr)+'</button>';
   });
   html += '</div></div>';
 
-  // Helper: filter transactions by address
+  // Helper: filter transactions by address. Matches the full address first
+  // (so "410 High St." and "410 East Beaver St." stay separate); only falls
+  // back to the old house-number match for loosely typed legacy entries.
+  function normAddr(a){ return String(a||'').toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').trim(); }
+  function addrHit(a, b){ return a && b && (a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0); }
+  function txMatchesFilter(t){
+    var tp = normAddr(t.prop), f = normAddr(invLedgerFilter);
+    if(!tp) return false;
+    if(addrHit(tp, f)) return true;
+    var knownElsewhere = state.properties.some(function(p){ return addrHit(tp, normAddr(p.addr)); });
+    if(knownElsewhere) return false;
+    return tp.indexOf(f.split(' ')[0]) >= 0;
+  }
   function filterTx(txs) {
     if(invLedgerFilter==='All') return txs;
-    return txs.filter(function(t){ return (t.prop||'').toLowerCase().indexOf(invLedgerFilter.toLowerCase().split(' ')[0].toLowerCase())>=0; });
+    return txs.filter(txMatchesFilter);
+  }
+  // Property picker for the add-entry forms (so new properties show up automatically)
+  function propSelectHtml(id){
+    var o = '<select class="edit-field" id="'+id+'"><option value="All">All / General</option>';
+    state.properties.forEach(function(p){
+      o += '<option value="'+escHtml(p.addr)+'"'+(invLedgerFilter===p.addr?' selected':'')+'>'+escHtml(p.addr)+'</option>';
+    });
+    return o + '</select>';
   }
 
   // 2026 Annual Summary — always visible
   html += '<div class="card" style="border:1px solid rgba(0,245,160,0.2);margin-bottom:10px">';
-  html += '<div style="font-size:13px;font-weight:800;color:#eef6ff;margin-bottom:10px">📊 2026 Summary (YTD '+INV_2026_RANGE+') <span style="font-size:10px;color:#00f5a0;background:rgba(0,245,160,0.08);padding:2px 8px;border-radius:20px;margin-left:4px">Live</span></div>';
+  html += '<div style="font-size:13px;font-weight:800;color:#eef6ff;margin-bottom:10px">📊 '+LY+' Summary ('+(yearClosed?'Full Year':'YTD '+INV_2026_RANGE)+') <span style="font-size:10px;color:#00f5a0;background:rgba(0,245,160,0.08);padding:2px 8px;border-radius:20px;margin-left:4px">'+(yearClosed?(rollLocked?'Final':'Closed'):'Live')+'</span></div>';
   [{l:'Rental Income ('+INV_2026_MONTHS_LBL+')',v:f$(inv2026IncTotal),c:'#00f5a0'},
    {l:'Operating Expenses',v:'('+f$(inv2026ExpTotal)+')',c:'#fb7185'},
    {l:'Other Deductions',v:'('+f$(inv2026OtherTotal)+')',c:'#fb7185'},
-   {l:'Net YTD',v:f$(inv2026IncTotal-inv2026ExpTotal),c:'#38bdf8'}
+   {l:'Net '+YTD,v:f$(inv2026IncTotal-inv2026ExpTotal),c:'#38bdf8'}
   ].forEach(function(r){ html += '<div class="sr"><span class="sl" style="color:#8ba8c4">'+r.l+'</span><span class="sv" style="color:'+r.c+'">'+r.v+'</span></div>'; });
   html += '</div>';
 
   // ── DROPDOWNS ──
   var d2tx = filterTx(INV_2026_EXP);
-  var d5tx = invLedgerFilter==='All' ? INV_2026_INC : INV_2026_INC.filter(function(t){return t.prop.toLowerCase().indexOf(invLedgerFilter.toLowerCase().split(' ')[0].toLowerCase())>=0;});
 
   // 2026 Income — recurring rent (live from the property table) + any one-off extras
   var rollFiltered = filterTx(invRentRoll);
   var extraFiltered = filterTx(invExtraInc);
-  var d5total = rollFiltered.reduce(function(s,r){return s+r.amt;},0)*INV_2026_MONTHS
+  var d5total = rollFiltered.reduce(function(s,r){return s+r.amt*r.months;},0)
               + extraFiltered.reduce(function(s,t){return s+(t.amt||0);},0);
-  html += makeDropdownBtn('2026 Income (YTD)', f$(d5total), 'inv-d5', '#00f5a0', invDropdowns, true);
+  html += makeDropdownBtn(LY+' Income ('+YTD+')', f$(d5total), 'inv-d5', '#00f5a0', invDropdowns, true);
   html += '<div id="inv-d5" style="display:'+(invDropdowns['inv-d5']?'block':'none')+';margin-bottom:10px">';
-  html += '<div style="font-size:9px;color:#8ba8c4;margin-bottom:5px">Recurring rent — pulled live from the property table. Edit a rent there and it updates here automatically.</div>';
+  html += '<div style="font-size:9px;color:#8ba8c4;margin-bottom:5px">'+(rollLocked ? LY+' rent roll — locked at year-end, so later rent changes and new purchases don\'t rewrite this year.' : 'Recurring rent — pulled live from the property table. Edit a rent there and it updates here automatically.')+'</div>';
   html += makeTable(rollFiltered.map(function(r){
-    return [r.prop,r.notes,'<span style="color:#8ba8c4">'+f$(r.amt)+'/mo</span>','<span style="color:#00f5a0">'+f$(r.amt*INV_2026_MONTHS)+' YTD</span>'];
-  }), [{label:'Property'},{label:'Type'},{label:'Monthly',right:true},{label:'YTD (×'+INV_2026_MONTHS+')',right:true}]);
+    var partial = r.months !== INV_2026_MONTHS ? ' <span style="color:#fbbf24">(×'+r.months+' mo)</span>' : '';
+    return [escHtml(r.prop),r.notes,'<span style="color:#8ba8c4">'+f$(r.amt)+'/mo</span>','<span style="color:#00f5a0">'+f$(r.amt*r.months)+'</span>'+partial];
+  }), [{label:'Property'},{label:'Type'},{label:'Monthly',right:true},{label:YTD+' (×'+INV_2026_MONTHS+')',right:true}]);
   if(extraFiltered.length){
     html += '<div style="font-size:9px;color:#8ba8c4;margin:8px 0 5px">One-off / other income</div>';
     html += makeTable(extraFiltered.map(function(t){
@@ -1899,12 +2227,12 @@ function renderInvLedger() {
   }
   if(isEditMode){
     html += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08)">';
-    html += '<div style="font-size:11px;font-weight:600;color:#00f5a0;margin-bottom:6px">+ Add One-Off 2026 Income</div>';
+    html += '<div style="font-size:11px;font-weight:600;color:#00f5a0;margin-bottom:6px">+ Add One-Off '+LY+' Income</div>';
     html += '<div style="font-size:9px;color:#8ba8c4;margin-bottom:8px">For income that isn\'t recurring rent (deposit, late fee, etc.). Recurring rent comes from the property table automatically — no need to add it here.</div>';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">';
-    html += '<div><div class="edit-label" style="color:#8ba8c4">Date</div><input class="edit-field" id="inv26-inc-date" placeholder="5/1/26"></div>';
+    html += '<div><div class="edit-label" style="color:#8ba8c4">Date</div><input class="edit-field" id="inv26-inc-date" placeholder="5/1/'+ledgerYY()+'"></div>';
     html += '<div><div class="edit-label" style="color:#8ba8c4">Amount $</div><input class="edit-field" id="inv26-inc-amt" type="number" placeholder="250"></div>';
-    html += '<div><div class="edit-label" style="color:#8ba8c4">Property</div><input class="edit-field" id="inv26-inc-prop" placeholder="503 4th St."></div>';
+    html += '<div><div class="edit-label" style="color:#8ba8c4">Property</div>'+propSelectHtml('inv26-inc-prop')+'</div>';
     html += '<div><div class="edit-label" style="color:#8ba8c4">Notes</div><input class="edit-field" id="inv26-inc-notes" placeholder="Deposit, late fee, etc."></div>';
     html += '</div><button class="save-btn" onclick="addInv2026Inc()">Add Income Entry</button></div>';
   }
@@ -1912,7 +2240,7 @@ function renderInvLedger() {
 
   // 2026 Expenses
   var d2total = d2tx.reduce(function(s,t){return s+t.amt;},0);
-  html += makeDropdownBtn('2026 Expenses (YTD)', f$(d2total), 'inv-d2', '#fb7185', invDropdowns, true);
+  html += makeDropdownBtn(LY+' Expenses ('+YTD+')', f$(d2total), 'inv-d2', '#fb7185', invDropdowns, true);
   html += '<div id="inv-d2" style="display:'+(invDropdowns['inv-d2']?'block':'none')+';margin-bottom:10px">';
   html += makeTable(d2tx.map(function(t){
     var row = [t.date,t.prop,t.notes,'<span style="color:#fb7185">'+f$(t.amt)+'</span>'];
@@ -1928,9 +2256,9 @@ function renderInvLedger() {
     html += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08)">';
     html += '<div style="font-size:11px;font-weight:600;color:#fb7185;margin-bottom:8px">+ Add Expense</div>';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">';
-    html += '<div><div class="edit-label" style="color:#8ba8c4">Date</div><input class="edit-field" id="inv26-date" placeholder="5/1/26"></div>';
+    html += '<div><div class="edit-label" style="color:#8ba8c4">Date</div><input class="edit-field" id="inv26-date" placeholder="5/1/'+ledgerYY()+'"></div>';
     html += '<div><div class="edit-label" style="color:#8ba8c4">Amount $</div><input class="edit-field" id="inv26-amt" type="number" placeholder="500"></div>';
-    html += '<div><div class="edit-label" style="color:#8ba8c4">Property</div><input class="edit-field" id="inv26-prop" placeholder="All"></div>';
+    html += '<div><div class="edit-label" style="color:#8ba8c4">Property</div>'+propSelectHtml('inv26-prop')+'</div>';
     html += '<div><div class="edit-label" style="color:#8ba8c4">Notes</div><input class="edit-field" id="inv26-notes" placeholder="Description"></div>';
     html += '</div><button class="save-btn" onclick="addInv2026()">Add Expense</button></div>';
   }
@@ -1939,7 +2267,7 @@ function renderInvLedger() {
   // 2026 Other Deductions
   var d6tx = INV_2026_OTHER;
   var d6total = d6tx.reduce(function(s,t){return s+t.amt;},0);
-  html += makeDropdownBtn('2026 Other Deductions (YTD)', f$(d6total), 'inv-d6', '#fb7185', invDropdowns, true);
+  html += makeDropdownBtn(LY+' Other Deductions ('+YTD+')', f$(d6total), 'inv-d6', '#fb7185', invDropdowns, true);
   html += '<div id="inv-d6" style="display:'+(invDropdowns['inv-d6']?'block':'none')+';margin-bottom:10px">';
   if(d6tx.length > 0){
     html += makeTable(d6tx.map(function(t){
@@ -1978,22 +2306,26 @@ function renderRetLedger() {
   var ret26ExpTotal = RET_2026_EXP.reduce(function(s,i){return s+i.amt;},0);
   var ret26IncTotal = RET_2026_INC.reduce(function(s,i){return s+i.amt;},0);
   var ret26OtherTotal = RET_2026_OTHER.reduce(function(s,i){return s+i.amt;},0);
+  var LY = ledgerYear;
+  var yearClosed = ledgerYearClosed(LY);
+  var YTD = yearClosed ? 'Full Year' : 'YTD';
+  updateLedgerSubtitles();
 
-  var html = '';
+  var html = ledgerYearPills('#fbbf24');
 
   // 2026 Summary — always visible
   html += '<div class="card" style="border:1px solid rgba(251,191,36,0.2);margin-bottom:10px">';
-  html += '<div style="font-size:13px;font-weight:800;color:#eef6ff;margin-bottom:10px">📊 2026 Summary (YTD) <span style="font-size:10px;color:#fbbf24;background:rgba(251,191,36,0.08);padding:2px 8px;border-radius:20px;margin-left:4px">Live</span></div>';
-  [{l:'Airbnb Income (YTD)',v:f$(ret26IncTotal),c:ret26IncTotal>0?'#00f5a0':'#8ba8c4'},
+  html += '<div style="font-size:13px;font-weight:800;color:#eef6ff;margin-bottom:10px">📊 '+LY+' Summary ('+YTD+') <span style="font-size:10px;color:#fbbf24;background:rgba(251,191,36,0.08);padding:2px 8px;border-radius:20px;margin-left:4px">'+(yearClosed?'Closed':'Live')+'</span></div>';
+  [{l:'Airbnb Income ('+YTD+')',v:f$(ret26IncTotal),c:ret26IncTotal>0?'#00f5a0':'#8ba8c4'},
    {l:'Operating Expenses',v:'('+f$(ret26ExpTotal)+')',c:'#fb7185'},
    {l:'Other Deductions',v:'('+f$(ret26OtherTotal)+')',c:'#fb7185'},
-   {l:'Net YTD',v:f$(ret26IncTotal-ret26ExpTotal-ret26OtherTotal),c:'#38bdf8'}
+   {l:'Net '+YTD,v:f$(ret26IncTotal-ret26ExpTotal-ret26OtherTotal),c:'#38bdf8'}
   ].forEach(function(r){ html += '<div class="sr"><span class="sl" style="color:#8ba8c4">'+r.l+'</span><span class="sv" style="color:'+r.c+'">'+r.v+'</span></div>'; });
   html += '</div>';
 
   // Dropdowns
   // 2026 Income
-  html += makeDropdownBtn('2026 Income (YTD)', f$(ret26IncTotal), 'ret-d4', '#00f5a0', retDropdowns, true);
+  html += makeDropdownBtn(LY+' Income ('+YTD+')', f$(ret26IncTotal), 'ret-d4', '#00f5a0', retDropdowns, true);
   html += '<div id="ret-d4" style="display:'+(retDropdowns['ret-d4']?'block':'none')+';margin-bottom:10px">';
   if(RET_2026_INC.length > 0){
     html += makeTable(RET_2026_INC.map(function(t){
@@ -2013,7 +2345,7 @@ function renderRetLedger() {
     html += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08)">';
     html += '<div style="font-size:11px;font-weight:600;color:#00f5a0;margin-bottom:8px">+ Add Income</div>';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">';
-    html += '<div><div class="edit-label" style="color:#8ba8c4">Date</div><input class="edit-field" id="ret26-inc-date" placeholder="5/1/26"></div>';
+    html += '<div><div class="edit-label" style="color:#8ba8c4">Date</div><input class="edit-field" id="ret26-inc-date" placeholder="5/1/'+ledgerYY()+'"></div>';
     html += '<div><div class="edit-label" style="color:#8ba8c4">Amount $</div><input class="edit-field" id="ret26-inc-amt" type="number" placeholder="500"></div>';
     html += '<div style="grid-column:1/-1"><div class="edit-label" style="color:#8ba8c4">Notes</div><input class="edit-field" id="ret26-inc-notes" placeholder="Airbnb booking"></div>';
     html += '</div><button class="save-btn" onclick="addRet2026Inc()">Add Income</button></div>';
@@ -2021,7 +2353,7 @@ function renderRetLedger() {
   html += '</div>';
 
   // 2026 Expenses
-  html += makeDropdownBtn('2026 Expenses (YTD)', f$(ret26ExpTotal), 'ret-d3', '#fb7185', retDropdowns, true);
+  html += makeDropdownBtn(LY+' Expenses ('+YTD+')', f$(ret26ExpTotal), 'ret-d3', '#fb7185', retDropdowns, true);
   html += '<div id="ret-d3" style="display:'+(retDropdowns['ret-d3']?'block':'none')+';margin-bottom:10px">';
   html += makeTable(RET_2026_EXP.map(function(t){
     var row = [t.date,t.notes,'<span style="color:#fb7185">'+f$(t.amt)+'</span>'];
@@ -2037,7 +2369,7 @@ function renderRetLedger() {
     html += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08)">';
     html += '<div style="font-size:11px;font-weight:600;color:#fb7185;margin-bottom:8px">+ Add Expense</div>';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">';
-    html += '<div><div class="edit-label" style="color:#8ba8c4">Date</div><input class="edit-field" id="ret26-date" placeholder="5/1/26"></div>';
+    html += '<div><div class="edit-label" style="color:#8ba8c4">Date</div><input class="edit-field" id="ret26-date" placeholder="5/1/'+ledgerYY()+'"></div>';
     html += '<div><div class="edit-label" style="color:#8ba8c4">Amount $</div><input class="edit-field" id="ret26-amt" type="number" placeholder="500"></div>';
     html += '<div style="grid-column:1/-1"><div class="edit-label" style="color:#8ba8c4">Notes</div><input class="edit-field" id="ret26-notes" placeholder="Description"></div>';
     html += '</div><button class="save-btn" onclick="addRet2026()">Add Expense</button></div>';
@@ -2045,7 +2377,7 @@ function renderRetLedger() {
   html += '</div>';
 
   // 2026 Other Deductions
-  html += makeDropdownBtn('2026 Other Deductions (YTD)', f$(ret26OtherTotal), 'ret-d5', '#fb7185', retDropdowns, true);
+  html += makeDropdownBtn(LY+' Other Deductions ('+YTD+')', f$(ret26OtherTotal), 'ret-d5', '#fb7185', retDropdowns, true);
   html += '<div id="ret-d5" style="display:'+(retDropdowns['ret-d5']?'block':'none')+';margin-bottom:10px">';
   if(RET_2026_OTHER.length > 0){
     html += makeTable(RET_2026_OTHER.map(function(t){
@@ -2084,6 +2416,7 @@ function addInv2026(){
   var prop = document.getElementById('inv26-prop').value;
   var notes = document.getElementById('inv26-notes').value;
   if(!date||!amt){showToast('Enter date and amount');return;}
+  if(!ledgerDateOk(date)) return;
   INV_2026_EXP.push({date:date,prop:prop,notes:notes,amt:amt});
   saveLedgers();
   showToast('✓ Entry added!');
@@ -2096,6 +2429,7 @@ function addInv2026Inc(){
   var prop = document.getElementById('inv26-inc-prop').value;
   var notes = document.getElementById('inv26-inc-notes').value;
   if(!date||!amt){showToast('Enter date and amount');return;}
+  if(!ledgerDateOk(date)) return;
   INV_2026_INC.push({date:date,prop:prop,notes:notes,amt:amt});
   saveLedgers();
   showToast('✓ Income entry added!');
@@ -2117,6 +2451,7 @@ function addRet2026(){
   var amt = parseFloat(document.getElementById('ret26-amt').value)||0;
   var notes = document.getElementById('ret26-notes').value;
   if(!date||!amt){showToast('Enter date and amount');return;}
+  if(!ledgerDateOk(date)) return;
   RET_2026_EXP.push({date:date,prop:'',cat:'',notes:notes,amt:amt});
   saveLedgers();
   showToast('✓ Entry added!');
@@ -2128,6 +2463,7 @@ function addRet2026Inc(){
   var amt = parseFloat(document.getElementById('ret26-inc-amt').value)||0;
   var notes = document.getElementById('ret26-inc-notes').value;
   if(!date||!amt){showToast('Enter date and amount');return;}
+  if(!ledgerDateOk(date)) return;
   RET_2026_INC.push({date:date,notes:notes,amt:amt});
   saveLedgers();
   showToast('✓ Income added!');
@@ -2158,48 +2494,58 @@ var LEDGER_MAP = {
 };
 
 function saveLedgers(){
+  var y = ledgerYear; // the year being viewed is the year being edited
   // Save locally as cache mirror
   for(var k in LEDGER_MAP){
-    try { localStorage.setItem(LEDGER_MAP[k].key, JSON.stringify(LEDGER_MAP[k].arr())); } catch(e){}
+    try { localStorage.setItem(ledgerLocalKey(k, y), JSON.stringify(LEDGER_MAP[k].arr())); } catch(e){}
   }
   // Push to cloud (fire-and-forget; failures logged but non-blocking)
   if(!supabase) return;
   Object.keys(LEDGER_MAP).forEach(function(k){
-    var payload = {key:'ledger_'+k, value:JSON.stringify(LEDGER_MAP[k].arr())};
+    var payload = {key:ledgerCloudKey(k, y), value:JSON.stringify(LEDGER_MAP[k].arr())};
     supabase.from('settings').upsert(payload).then(function(res){
-      if(res && res.error) console.error('[ledger save] '+k+':', fmtErr(res.error));
+      if(res && res.error) console.error('[ledger save] '+k+' '+y+':', fmtErr(res.error));
     });
   });
 }
 
 function loadLedgers(){
-  // Load from local cache (synchronous, used at app startup before cloud is ready)
+  // Load the selected year from this device's cache (synchronous; used at
+  // startup before the cloud is ready, and when switching years). With nothing
+  // cached, 2026 starts from its opening data and any later year starts empty.
+  var y = ledgerYear;
   for(var k in LEDGER_MAP){
+    var arr = null;
     try {
-      var saved = localStorage.getItem(LEDGER_MAP[k].key);
+      var saved = localStorage.getItem(ledgerLocalKey(k, y));
       if(saved){
         var parsed = JSON.parse(saved);
-        if(Array.isArray(parsed)) LEDGER_MAP[k].set(parsed);
+        if(Array.isArray(parsed)) arr = parsed;
       }
     } catch(e){}
+    if(!arr) arr = (y === LEDGER_BASE_YEAR) ? JSON.parse(JSON.stringify(LEDGER_SEED[k])) : [];
+    LEDGER_MAP[k].set(arr);
   }
 }
 
-// Async cloud-pull for ledgers — runs after Supabase is initialized.
+// Async cloud-pull for the selected ledger year — runs after Supabase is initialized.
 // On first run for either user, also migrates any local-only entries up to cloud.
 async function loadLedgersFromCloud(){
   if(!supabase) return false;
+  var y = ledgerYear;
   // Has this device already done the v4.3 first-time merge with the cloud?
-  // Before that flag is set, we MERGE local + cloud entries (preserving both).
-  // After that flag is set, cloud is authoritative.
-  var firstMerge = !localStorage.getItem('cgt_v43_merged');
+  // (2026 only — that's the year that predates cloud sync.) Before that flag
+  // is set, we MERGE local + cloud entries (preserving both). After it, and
+  // for every later year, cloud is authoritative.
+  var firstMerge = (y === LEDGER_BASE_YEAR) && !localStorage.getItem('cgt_v43_merged');
   var changed = false;
   var keys = Object.keys(LEDGER_MAP);
   for(var i=0;i<keys.length;i++){
     var k = keys[i];
-    var cloudKey = 'ledger_'+k;
+    var cloudKey = ledgerCloudKey(k, y);
     try {
       var res = await supabase.from('settings').select('value').eq('key', cloudKey);
+      if(ledgerYear !== y) return false; // user switched years mid-load — drop this result
       var hasCloudRow = res && res.data && res.data.length > 0;
       var cloudArr = null;
       if(hasCloudRow){
@@ -2212,7 +2558,7 @@ async function loadLedgersFromCloud(){
         // FIRST-TIME MERGE: combine local + cloud, dedup by content fingerprint
         var merged = mergeLedgerArrays(cloudArr || [], localArr);
         LEDGER_MAP[k].set(merged);
-        try { localStorage.setItem(LEDGER_MAP[k].key, JSON.stringify(merged)); } catch(e){}
+        try { localStorage.setItem(ledgerLocalKey(k, y), JSON.stringify(merged)); } catch(e){}
         // Push merged back to cloud only if it changed from what was there
         var cloudJson = cloudArr ? JSON.stringify(cloudArr) : '';
         var mergedJson = JSON.stringify(merged);
@@ -2224,7 +2570,7 @@ async function loadLedgersFromCloud(){
         // STEADY STATE: cloud wins
         if(cloudArr){
           LEDGER_MAP[k].set(cloudArr);
-          try { localStorage.setItem(LEDGER_MAP[k].key, JSON.stringify(cloudArr)); } catch(e){}
+          try { localStorage.setItem(ledgerLocalKey(k, y), JSON.stringify(cloudArr)); } catch(e){}
           changed = true;
         }
       }
@@ -2308,7 +2654,7 @@ function renderBankContent() {
     html += '<div style="background:rgba(255,255,255,0.03);border-radius:11px;padding:13px 14px;margin-bottom:10px;border-left:4px solid '+loan.color+'">';
     html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:10px">';
     html += '<div><div style="font-size:13px;font-weight:700;color:#eef6ff">'+loan.name+'</div>';
-    html += '<div style="font-size:10px;color:#94b4cc;margin-top:2px">'+loan.props+'</div></div>';
+    html += '<div style="font-size:10px;color:#94b4cc;margin-top:2px">'+escHtml(loanPropsLabel(loan))+'</div></div>';
     html += '<span style="font-size:10px;font-weight:700;background:'+posColor+'22;color:'+posColor+';padding:3px 10px;border-radius:20px;border:1px solid '+posColor+'55">'+loan.position+' Position</span>';
     html += '</div>';
 
@@ -2381,8 +2727,8 @@ function renderBankContent() {
   html += '<div class="card" style="margin-bottom:12px">';
   html += '<div style="font-size:12px;font-weight:700;color:#eef6ff;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)">📁 Portfolio Metrics</div>';
   var metrics = [
-    ['Total Properties','19 (18 residential + land)','#00f5a0'],
-    ['Occupancy','19/19 (100%)','#00f5a0'],
+    ['Total Properties',st.propCount+' ('+st.resCount+' residential + land)','#00f5a0'],
+    ['Occupancy',st.occUnits+'/'+st.resCount+' residential ('+Math.round(st.occPct)+'%)','#00f5a0'],
     ['Gross Monthly Income',f$(st.totalIncome),'#38bdf8'],
     ['Gross Annual Income',f$(st.totalIncome*12),'#38bdf8'],
     ['Appraised Value',f$(st.totalVal),'#a78bfa'],
@@ -2400,7 +2746,11 @@ function renderBankContent() {
   // Strengths
   html += '<div style="background:rgba(0,245,160,0.04);border:1px solid rgba(0,245,160,0.15);border-radius:13px;padding:15px">';
   html += '<div style="font-size:10px;color:#00f5a0;text-transform:uppercase;letter-spacing:0.09em;margin-bottom:10px;font-weight:700">✅ Strengths to Lead With</div>';
-  ['100% Occupancy — all 18 residential units','Portfolio LTV ~67% — below 75% threshold','1.47x Avg DSCR — exceeds 1.25x minimum','Creek Land Cash Flows at 1.35x DSCR','Clean LLC Structure — liability separation','$713K+ Total Equity across 19 assets','Zero Debt on STR Assets (Retreats LLC)','Geographic Focus — all Anderson/Jane, MO'].forEach(function(s){
+  [(st.occUnits===st.resCount ? '100% Occupancy — all '+st.resCount+' residential units' : Math.round(st.occPct)+'% Occupancy — '+st.occUnits+' of '+st.resCount+' residential units'),
+   'Portfolio LTV '+st.ltv.toFixed(0)+'%'+(st.ltv<75?' — below 75% threshold':''),
+   st.avgDscr.toFixed(2)+'x Avg DSCR'+(st.avgDscr>=1.25?' — exceeds 1.25x minimum':''),
+   'Creek Land Cash Flows at 1.35x DSCR','Clean LLC Structure — liability separation',
+   '$'+Math.round(st.totalEq/1000)+'K Total Equity across '+st.propCount+' assets','Zero Debt on STR Assets (Retreats LLC)','Geographic Focus — all Anderson/Jane, MO'].forEach(function(s){
     html += '<div style="font-size:11px;color:#8ba8c4;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04)">✓ '+s+'</div>';
   });
   html += '</div>';
@@ -2726,61 +3076,281 @@ async function saveRates() {
 }
 
 // ════════════════════════════════════════
-// ADD PROPERTY
+// ADD / EDIT / REMOVE PROPERTY
+// One modal handles both adding a new property and editing the details of an
+// existing one (opened from the ⚙ next to each address on the Master Sheet).
+// Saves are cloud-first: nothing is committed locally unless Supabase accepts
+// it, and every toast reports what actually happened.
 // ════════════════════════════════════════
+var modalPropId = null;   // null = adding; otherwise the id being edited
+var modalBusy = false;
+
+function mEl(id){ return document.getElementById(id); }
+function mSet(id, v){ var e = mEl(id); if(e) e.value = (v === undefined || v === null) ? '' : v; }
+function mStr(id){ var e = mEl(id); return e ? String(e.value).trim() : ''; }
+function mNum(id){ var v = parseFloat(mStr(id)); return isNaN(v) ? 0 : v; }
+function mHas(id){ return mStr(id) !== ''; }
+
+function onFinChange(){
+  var fin = mStr('m-fin');
+  var wrap = mEl('m-loan-wrap'), hint = mEl('m-fin-hint');
+  if(wrap) wrap.style.display = (fin === 'own') ? 'block' : 'none';
+  if(hint){
+    hint.textContent =
+      fin === 'own'     ? 'Shows up as its own loan on the Bank Summary and in total debt service.' :
+      fin === 'blanket' ? 'Shares the blanket loan by value. If the blanket balance or payment went up, update those on the Bank Summary tab.' :
+                          'No loan or payment on this property. If you drew on the LOC, update Balance Owed on the Bank Summary tab.';
+  }
+}
+
+function fillPropModal(p){
+  var editing = !!p;
+  var isLand = editing && p.type === 'land';
+  mEl('m-title').textContent = editing ? 'Edit Property' : 'Add Property';
+  mEl('m-save').textContent  = editing ? 'Save Changes' : 'Add Property';
+  mEl('m-remove').style.display = (editing && isCustomProp(p)) ? 'block' : 'none';
+  mEl('m-type-wrap').style.display = isLand ? 'none' : 'block';
+  mEl('m-fin-wrap').style.display  = isLand ? 'none' : 'block';
+
+  p = p || {};
+  mSet('m-addr', p.addr); mSet('m-city', editing ? p.city : 'Anderson');
+  mSet('m-type', editing && !isLand ? (p.type || 'stable') : 'new');
+  mSet('m-beds', p.beds); mSet('m-sqft', editing ? p.sqft : '');
+  mSet('m-acquired', p.acquired); mSet('m-rentstart', p.rentStart);
+  mSet('m-appraised', editing ? p.appraised : '');
+  mSet('m-contact', p.contact); mSet('m-phone', p.phone);
+  mSet('m-rent', editing ? p.rent : ''); mSet('m-projected', editing ? p.projected : '');
+  mSet('m-deposit', editing ? p.deposit : '');
+  mSet('m-wt', editing ? p.watertrash : ''); mSet('m-pest', editing ? p.pest : '');
+  mSet('m-ownerkept', editing ? (p.ownerKept||0) : '');
+  mSet('m-taxes', editing ? p.taxes : ''); mSet('m-ins', editing ? p.ins : '');
+  mSet('m-repair', editing ? p.repair : '');
+  mSet('m-note', p.note);
+
+  var fin = editing ? propFin(p) : 'own';
+  if(fin === 'land') fin = 'blanket';
+  mSet('m-fin', fin);
+  var ln = editing ? state.loans.find(function(l){return l.id === 'prop_'+p.id;}) : null;
+  mSet('m-loan-amt',   ln ? ln.anchorBalance : '');
+  mSet('m-loan-first', ln ? ln.firstPaymentDate : '');
+  mSet('m-loan-rate',  ln ? ln.rate : '');
+  mSet('m-loan-term',  ln ? ln.term : '');
+  mSet('m-loan-pmt',   ln ? ln.payment : '');
+  onFinChange();
+}
+
 function openAddProp() {
   if(SHARE_VIEW) return; // read-only share mode
-  document.getElementById('addModal').classList.add('on');
+  modalPropId = null;
+  fillPropModal(null);
+  mEl('addModal').classList.add('on');
+}
+function openEditProp(id) {
+  if(SHARE_VIEW) return; // read-only share mode
+  var p = state.properties.find(function(x){return x.id === id;});
+  if(!p){ showToast('Property not found'); return; }
+  modalPropId = id;
+  fillPropModal(p);
+  mEl('addModal').classList.add('on');
 }
 function closeModal() {
-  document.getElementById('addModal').classList.remove('on');
+  mEl('addModal').classList.remove('on');
+  modalPropId = null;
 }
 
-async function addProperty() {
-  if(SHARE_VIEW) return; // read-only share mode
-  var get = function(id){ return document.getElementById(id).value.trim(); };
-  var newProp = {
-    id: Date.now(),
-    addr: get('m-addr'), city: get('m-city'),
-    contact: get('m-contact'), phone: get('m-phone'),
-    beds: get('m-beds'), sqft: parseFloat(get('m-sqft'))||0,
-    rent: parseFloat(get('m-rent'))||0, deposit: parseFloat(get('m-deposit'))||0,
-    appraised: parseFloat(get('m-appraised'))||0,
-    loan: parseFloat(get('m-loan'))||0,
-    payment: Math.round(parseFloat(get('m-loan'))*0.0069)||0, // estimate payment
-    taxes: 20, ins: 85, repair: 50,
-    type: get('m-type'), note: get('m-note')
-  };
-  if(!newProp.addr){ showToast('Enter an address'); return; }
+// Write one properties row with the same adaptive-retry pattern used elsewhere.
+// mode: 'insert' | 'update'. Returns {ok, error}.
+async function writePropRow(mode, prop){
+  var attempts = 3, lastError = null;
+  while(attempts-- > 0){
+    var res;
+    try {
+      res = (mode === 'insert')
+        ? await supabase.from('properties').insert(cloudShape(prop))
+        : await supabase.from('properties').update(cloudShape(prop)).eq('id', prop.id);
+    } catch(e){ return {ok:false, error:{message:e.message}}; }
+    if(!res || !res.error) return {ok:true};
+    lastError = res.error;
+    console.error('[writePropRow] '+mode+' error:', fmtErr(res.error));
+    if(dropBadColumn(res.error.message)) continue;
+    break;
+  }
+  return {ok:false, error:lastError};
+}
 
-  // Cloud-first: only commit locally if cloud accepts
-  if(supabase){
-    var attempts = 3;
-    var saved = false;
-    var lastError = null;
-    while(attempts-- > 0){
-      var res = await supabase.from('properties').insert(cloudShape(newProp));
-      if(!res || !res.error){ saved = true; break; }
-      lastError = res.error;
-      console.error('[addProperty] error:', fmtErr(res.error));
-      var dropped = dropBadColumn(res.error.message);
-      if(dropped) continue;
-      break;
-    }
-    if(!saved){
-      showToast('⚠ Add failed: '+fmtErr(lastError));
-      return;
-    }
-  } else {
-    showToast('⚠ Not connected to cloud — try Sync');
-    return;
+async function saveSetting(key, obj){
+  try {
+    var res = await supabase.from('settings').upsert({key:key, value:JSON.stringify(obj)});
+    if(res && res.error) return {ok:false, error:res.error};
+    return {ok:true};
+  } catch(e){ return {ok:false, error:{message:e.message}}; }
+}
+
+async function saveProperty() {
+  if(SHARE_VIEW) return; // read-only share mode
+  if(modalBusy) return;  // guard against double-taps
+  var editing = modalPropId !== null;
+  var existing = editing ? state.properties.find(function(x){return x.id === modalPropId;}) : null;
+  if(editing && !existing){ showToast('Property not found'); closeModal(); return; }
+  var isLand = editing && existing.type === 'land';
+
+  // Strip characters that would break the address when it is drawn into buttons
+  var addr = mStr('m-addr').replace(/['"<>\\]/g, '');
+  if(!addr){ showToast('Enter an address'); return; }
+  var dup = state.properties.some(function(x){
+    return x.addr && x.addr.toLowerCase() === addr.toLowerCase() && (!editing || x.id !== existing.id);
+  });
+  if(dup){ showToast('That address is already in the portfolio'); return; }
+  if(!supabase){ showToast('⚠ Not connected to cloud — try Sync'); return; }
+
+  var fin = isLand ? 'land' : (mStr('m-fin') || 'blanket');
+  var loanAmt = mNum('m-loan-amt'), loanRate = mNum('m-loan-rate'), loanTerm = mNum('m-loan-term');
+  var loanPmt = mHas('m-loan-pmt') ? mNum('m-loan-pmt') : calcAmortPayment(loanAmt, loanRate, loanTerm);
+  if(fin === 'own'){
+    if(loanAmt <= 0){ showToast('Enter the loan amount'); return; }
+    if(loanPmt <= 0){ showToast('Enter a payment, or rate + term so it can be calculated'); return; }
   }
 
-  state.properties.push(newProp);
-  try { localStorage.setItem('cgt_props', JSON.stringify(state.properties)); } catch(e){}
-  closeModal();
-  showToast('✓ Property added!');
-  renderAll();
+  // Build the property row
+  var sqft = mNum('m-sqft');
+  var prop = editing ? JSON.parse(JSON.stringify(existing)) : {
+    id: state.properties.reduce(function(m,x){return Math.max(m, x.id||0);}, 0) + 1,
+    loan: 0, payment: 0
+  };
+  prop.addr = addr; prop.city = mStr('m-city');
+  prop.contact = mStr('m-contact'); prop.phone = mStr('m-phone');
+  prop.beds = mStr('m-beds'); prop.sqft = sqft;
+  prop.rent = mNum('m-rent');
+  prop.projected = mHas('m-projected') ? mNum('m-projected') : prop.rent;
+  prop.deposit = mNum('m-deposit');
+  prop.watertrash = mNum('m-wt'); prop.pest = mNum('m-pest');
+  prop.taxes = mHas('m-taxes') ? mNum('m-taxes') : 20;
+  prop.ins   = mHas('m-ins')   ? mNum('m-ins')   : 85;
+  prop.repair = mHas('m-repair') ? mNum('m-repair') : (sqft > 0 ? Math.round(sqft/18*100)/100 : 50);
+  prop.appraised = mNum('m-appraised');
+  if(!isLand) prop.type = mStr('m-type') || 'new';
+  prop.note = mStr('m-note');
+
+  var meta = { ownerKept: mNum('m-ownerkept'), acquired: mStr('m-acquired'), rentStart: mStr('m-rentstart') };
+  if(!isLand) meta.fin = fin;
+
+  modalBusy = true;
+  var btn = mEl('m-save'); var btnText = btn.textContent;
+  btn.textContent = 'Saving…'; btn.disabled = true;
+  try {
+    // 1) Property row
+    var r1 = await writePropRow(editing ? 'update' : 'insert', prop);
+    if(!r1.ok){ showToast('⚠ '+(editing?'Save':'Add')+' failed: '+fmtErr(r1.error)); return; }
+
+    // 2) Extras (financing / purchase date / owner-kept)
+    var newMeta = JSON.parse(JSON.stringify(state.propMeta || {}));
+    newMeta[String(prop.id)] = meta;
+    var r2 = await saveSetting('prop_meta', newMeta);
+
+    // 3) Loans — add / update / drop this property's own loan
+    var loanId = 'prop_'+prop.id;
+    var oldLoan = state.loans.find(function(l){return l.id === loanId;});
+    var newLoans = state.loans.filter(function(l){return l.id !== loanId;});
+    if(fin === 'own'){
+      var ln = oldLoan ? JSON.parse(JSON.stringify(oldLoan)) : {
+        id: loanId, propId: prop.id, lender: '', position: '1st', color: '#38bdf8',
+        notes: 'Individual property loan'
+      };
+      ln.name = addr + ' Loan'; ln.props = addr + (prop.city ? ' — ' + prop.city : '');
+      ln.anchorBalance = loanAmt; ln.rate = loanRate; ln.term = loanTerm;
+      ln.payment = loanPmt; ln.firstPaymentDate = mStr('m-loan-first');
+      // Keep the LOC last in the list
+      var locIdx = newLoans.findIndex(function(l){return l.id === 'loc';});
+      if(locIdx >= 0) newLoans.splice(locIdx, 0, ln); else newLoans.push(ln);
+    }
+    var loansChanged = JSON.stringify(newLoans) !== JSON.stringify(state.loans);
+    var r3 = (r2.ok && loansChanged) ? await saveSetting('loans', newLoans) : {ok:true};
+
+    // Commit locally — the property row is in the cloud at this point
+    // (look up by id — a background refresh may have swapped the array meanwhile)
+    var idx = state.properties.findIndex(function(x){return x.id === prop.id;});
+    if(idx >= 0) state.properties[idx] = prop; else state.properties.push(prop);
+    if(r2.ok){
+      state.propMeta = newMeta;
+      try { localStorage.setItem('cgt_prop_meta', JSON.stringify(newMeta)); } catch(e){}
+      if(r3.ok && loansChanged){
+        state.loans = newLoans;
+        try { localStorage.setItem('cgt_loans', JSON.stringify(newLoans)); } catch(e){}
+      }
+    }
+    applyPropMeta();
+    applyLoanAllocation();
+    try { localStorage.setItem('cgt_props', JSON.stringify(state.properties)); } catch(e){}
+
+    closeModal();
+    if(!r2.ok){
+      showToast('⚠ '+(editing?'Saved':'Added')+', but financing/purchase details failed — tap ⚙ and save again');
+    } else if(!r3.ok){
+      showToast('⚠ '+(editing?'Saved':'Added')+', but the loan failed to save — tap ⚙ and save again');
+    } else {
+      showToast(editing ? '✓ Property saved' : '✓ Property added!');
+    }
+    renderAll();
+    renderInvLedger();
+  } finally {
+    modalBusy = false;
+    btn.textContent = btnText; btn.disabled = false;
+  }
+}
+
+// Kept for backward compatibility with any stale references
+function addProperty(){ return saveProperty(); }
+
+async function removeProperty() {
+  if(SHARE_VIEW) return; // read-only share mode
+  if(modalBusy || modalPropId === null) return;
+  var p = state.properties.find(function(x){return x.id === modalPropId;});
+  if(!p) return;
+  if(!isCustomProp(p)){ showToast('Built-in properties can\'t be removed here'); return; }
+  if(!supabase){ showToast('⚠ Not connected to cloud — try Sync'); return; }
+  if(!confirm('Remove "'+p.addr+'" from the portfolio?\n\nThis deletes the property and its loan (if it has its own) for everyone using the app. Ledger entries already logged against it are kept.')) return;
+
+  modalBusy = true;
+  try {
+    // .select() makes the cloud return the deleted row, so a silently blocked
+    // delete (0 rows) is reported honestly instead of faking success.
+    var res;
+    try { res = await supabase.from('properties').delete().eq('id', p.id).select(); }
+    catch(e){ res = {error:{message:e.message}}; }
+    if(res && res.error){ showToast('⚠ Remove failed: '+fmtErr(res.error)); return; }
+    if(!res || !res.data || res.data.length === 0){
+      showToast('⚠ Remove failed — the cloud did not delete the row (check delete permissions)');
+      return;
+    }
+
+    var newMeta = JSON.parse(JSON.stringify(state.propMeta || {}));
+    delete newMeta[String(p.id)];
+    var r2 = await saveSetting('prop_meta', newMeta);
+    if(r2.ok){
+      state.propMeta = newMeta;
+      try { localStorage.setItem('cgt_prop_meta', JSON.stringify(newMeta)); } catch(e){}
+    }
+    var loanId = 'prop_'+p.id;
+    var r3 = {ok:true};
+    if(state.loans.some(function(l){return l.id === loanId;})){
+      var newLoans = state.loans.filter(function(l){return l.id !== loanId;});
+      r3 = await saveSetting('loans', newLoans);
+      if(r3.ok){
+        state.loans = newLoans;
+        try { localStorage.setItem('cgt_loans', JSON.stringify(newLoans)); } catch(e){}
+      }
+    }
+
+    state.properties = state.properties.filter(function(x){return x.id !== p.id;});
+    try { localStorage.setItem('cgt_props', JSON.stringify(state.properties)); } catch(e){}
+    applyLoanAllocation();
+    closeModal();
+    showToast(r3.ok ? '✓ Property removed' : '⚠ Property removed, but its loan is still listed — remove failed: '+fmtErr(r3.error));
+    renderAll();
+    renderInvLedger();
+  } finally {
+    modalBusy = false;
+  }
 }
 
 // ════════════════════════════════════════
@@ -2906,6 +3476,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // Load saved ledger entries from localStorage (overrides defaults if present)
   loadLedgers();
+  loadRentRollSnapsLocal();
   isEditMode = !SHARE_VIEW;
   if(SHARE_VIEW){ document.body.classList.add('share-view'); }
   initSupabase();
