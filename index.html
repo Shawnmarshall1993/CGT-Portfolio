@@ -116,6 +116,16 @@ html{background:#050b18}body{background:#050b18;color:#eef6ff;font-family:-apple
 body.share-view #resetBtn,body.share-view #syncBtn,body.share-view .save-btn,body.share-view .edit-hint{display:none!important}
 body.share-view .cell-edit{border-bottom:none!important;cursor:default!important}
 body.share-view .edit-only{display:none!important}
+.cell-sel{background:rgba(255,255,255,0.05);border:1px solid var(--border);color:#cfe1f2;border-radius:6px;font-size:10px;padding:3px 4px;max-width:128px;font-family:inherit;outline:none}
+.cell-sel.auto{color:#8ba8c4;font-style:italic}
+.cell-sel.warn{color:#fbbf24;border-color:rgba(251,191,36,0.45)}
+.an-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer}
+.an-row.on{background:rgba(255,255,255,0.06)}
+.an-name{flex:0 0 42%;font-size:11px;color:#cfe1f2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-bar{flex:1;height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden}
+.an-bar>div{height:100%;border-radius:4px}
+.an-amt{flex:0 0 auto;font-size:11px;font-weight:700;color:#eef6ff;min-width:62px;text-align:right}
+.an-pct{flex:0 0 auto;font-size:9px;color:#8ba8c4;min-width:30px;text-align:right}
 .add-prop-btn{background:rgba(0,245,160,0.12);border:1px solid rgba(0,245,160,0.4);color:#00f5a0;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
 .add-prop-btn:active{opacity:0.75}
 .gear-btn{background:none;border:none;color:#5a7490;font-size:12px;cursor:pointer;padding:0 0 0 6px;font-family:inherit}
@@ -213,7 +223,7 @@ body.share-view .edit-field{pointer-events:none}
   </div>
   <div class="header-right">
     <div class="sync-dot" id="syncDot" title="Connected"></div>
-    <span style="font-size:9px;color:#4a6580;letter-spacing:0.06em" title="App version">v5.3</span>
+    <span style="font-size:9px;color:#4a6580;letter-spacing:0.06em" title="App version">v6.0</span>
     <button class="sync-btn" onclick="syncData()" id="syncBtn">↻ Sync</button>
     <button onclick="resetToDefaults()" id="resetBtn" style="background:rgba(251,113,133,0.12);border:1px solid rgba(251,113,133,0.3);color:#fb7185;padding:6px 10px;border-radius:8px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit">⟳ Reset</button>
   </div>
@@ -235,68 +245,36 @@ body.share-view .edit-field{pointer-events:none}
 <!-- ═══ INVESTMENTS ═══ -->
 <div id="invSection">
   <div class="tabs">
-    <button class="tab ti" data-tab="io">Overview</button>
+    <button class="tab ti" data-tab="il">Ledger</button>
     <button class="tab" data-tab="ia">Analytics</button>
-    <button class="tab" data-tab="il">Ledger</button>
-    <button class="tab" data-tab="ib">Bank Summary</button>
+    <button class="tab" data-tab="io">Properties</button>
   </div>
   <div class="content">
 
-    <!-- OVERVIEW -->
-    <div class="panel on" id="io">
-      <div class="g2" style="margin-bottom:14px">
-        <div style="background:rgba(0,245,160,0.06);border:1px solid rgba(0,245,160,0.2);border-radius:12px;padding:13px">
-          <div style="font-size:9px;color:#00f5a0;text-transform:uppercase;letter-spacing:0.09em;margin-bottom:8px;font-weight:700">Monthly Income</div>
-          <div style="display:flex;gap:14px;flex-wrap:wrap">
-            <div><div style="font-size:9px;color:#8ba8c4">Rent</div><div style="font-size:17px;font-weight:800;color:var(--emerald)" id="ov-rental">$13,645</div></div>
-            <div><div style="font-size:9px;color:#8ba8c4">Water/Pest</div><div style="font-size:17px;font-weight:800;color:var(--teal)" id="ov-fees">$1,645</div></div>
-            <div><div style="font-size:9px;color:#8ba8c4">Land Lease</div><div style="font-size:17px;font-weight:800;color:var(--violet)" id="ov-land">$0</div></div>
-            <div><div style="font-size:9px;color:#8ba8c4">Total In</div><div style="font-size:17px;font-weight:800;color:var(--amber)" id="ov-total">$15,290</div></div>
-          </div>
-        </div>
-        <div style="background:rgba(251,113,133,0.06);border:1px solid rgba(251,113,133,0.2);border-radius:12px;padding:13px">
-          <div style="font-size:9px;color:#fb7185;text-transform:uppercase;letter-spacing:0.09em;margin-bottom:8px;font-weight:700">Monthly Expenses</div>
-          <div style="display:flex;gap:14px;flex-wrap:wrap">
-            <div><div style="font-size:9px;color:#8ba8c4">Debt Service</div><div style="font-size:17px;font-weight:800;color:var(--rose)" id="ov-debt">$9,377</div></div>
-            <div><div style="font-size:9px;color:#8ba8c4">Operating</div><div style="font-size:17px;font-weight:800;color:var(--amber)" id="ov-opex">$3,137</div></div>
-          </div>
-        </div>
-      </div>
-      <div class="kpi-grid" id="inv-kpis"></div>
-      <div id="ov-loans-summary" style="margin-bottom:14px"></div>
+    <!-- LEDGER -->
+    <div class="panel on" id="il">
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px;color:#eef6ff">Income & Expense Ledger</div>
+      <div style="font-size:10px;color:#94b4cc;margin-bottom:14px" id="inv-ledger-sub">CGT Investments LLC · 2026</div>
+      <div id="inv-ledger-content"></div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="panel" id="ia">
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px;color:#eef6ff">Expense Analytics</div>
+      <div style="font-size:10px;color:#94b4cc;margin-bottom:14px">Where the money went — by category and by property</div>
+      <div id="inv-analytics"></div>
+    </div>
+
+    <!-- PROPERTIES -->
+    <div class="panel" id="io">
       <div class="card" style="padding:0;overflow:hidden">
         <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
-          <div><div class="card-t" style="margin:0">Master Property Sheet</div>
-          <div style="font-size:9px;color:#8ba8c4;margin-top:2px">Tap any value to edit · ⚙ for property details · Auto-recalculates</div></div>
+          <div><div class="card-t" style="margin:0">Properties</div>
+          <div style="font-size:9px;color:#8ba8c4;margin-top:2px">Tap any value to edit · ⚙ for property details</div></div>
           <button class="add-prop-btn edit-only" onclick="openAddProp()">+ Add Property</button>
         </div>
         <div id="master-sheet" style="overflow-x:auto"></div>
       </div>
-    </div>
-
-    <!-- PROPERTIES -->
-    <!-- ANALYTICS -->
-    <div class="panel" id="ia">
-      <div style="font-size:20px;font-weight:800;margin-bottom:14px">Analytics</div>
-      <div class="card">
-        <div class="card-t" style="color:#94b4cc">10-Year Equity Projection — 4.5% Annual Appreciation</div>
-        <div style="font-size:10px;color:#8ba8c4;margin-bottom:10px">Based on Ozarks historical avg · Loan balance reduces as you pay down debt</div>
-        <div id="equity-proj" style="margin-top:8px"></div>
-      </div>
-    </div>
-
-    <!-- LEDGER (PIN PROTECTED) -->
-    <div class="panel" id="il">
-      <div style="font-size:20px;font-weight:800;margin-bottom:4px;color:#eef6ff" style="color:#eef6ff">Income & Expense Ledger</div>
-      <div style="font-size:10px;color:#94b4cc;margin-bottom:14px" style="color:#8ba8c4" id="inv-ledger-sub">CGT Investments LLC · 2026</div>
-      <div id="inv-ledger-content"></div>
-    </div>
-
-    <!-- BANK SUMMARY -->
-    <div class="panel" id="ib">
-      <div style="font-size:20px;font-weight:800;margin-bottom:4px">Bank Summary</div>
-      <div style="font-size:10px;color:#8ba8c4;margin-bottom:14px">CGT Investments LLC — lender presentation</div>
-      <div id="bank-content"></div>
     </div>
 
   </div>
@@ -305,84 +283,23 @@ body.share-view .edit-field{pointer-events:none}
 <!-- ═══ RETREATS ═══ -->
 <div id="retSection" style="display:none">
   <div class="tabs">
-    <button class="tab tr" data-tab="ro">Overview</button>
-    <button class="tab" data-tab="rc">Cabins</button>
-    <button class="tab" data-tab="rl">Ledger</button>
-    <button class="tab" data-tab="rf">Financials</button>
+    <button class="tab tr" data-tab="rl">Ledger</button>
+    <button class="tab" data-tab="ra">Analytics</button>
   </div>
   <div class="content">
 
-    <!-- OVERVIEW -->
-    <div class="panel on" id="ro">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-        <div style="font-size:10px;color:#8ba8c4">Scenario:</div>
-        <div class="sc-toggle" id="scToggle">
-          <button class="sc-btn" data-sc="low">🐌 Conservative</button>
-          <button class="sc-btn" data-sc="mid" style="background:rgba(0,245,160,0.15);color:var(--emerald)">📊 Realistic</button>
-          <button class="sc-btn" data-sc="high">🚀 Optimistic</button>
-        </div>
-      </div>
-      <div style="background:rgba(0,212,170,0.07);border:1px solid rgba(0,212,170,0.25);border-radius:12px;padding:13px;margin-bottom:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <div style="font-size:22px">💚</div>
-        <div style="flex:1;min-width:160px">
-          <div style="font-size:12px;font-weight:700;color:var(--teal)">Zero Debt — Pure Cash Returns</div>
-          <div style="font-size:10px;color:#94b4cc;margin-top:2px">$80,175 cash. Only obligation is $2,500/mo land lease to your own LLC.</div>
-        </div>
-        <div style="display:flex;gap:8px;flex-shrink:0">
-          <div style="text-align:center;padding:7px 11px;background:rgba(255,255,255,0.05);border-radius:8px"><div style="font-size:9px;color:#8ba8c4;text-transform:uppercase">Cabin ROI</div><div style="font-size:18px;font-weight:800;color:var(--teal)" id="r-roi">62%</div></div>
-          <div style="text-align:center;padding:7px 11px;background:rgba(255,255,255,0.05);border-radius:8px"><div style="font-size:9px;color:#8ba8c4;text-transform:uppercase">Payback</div><div style="font-size:18px;font-weight:800;color:var(--amber)" id="r-pb">1.6yr</div></div>
-        </div>
-      </div>
-      <div class="kpi-grid" id="ret-kpis"></div>
-      <div class="card">
-        <div class="card-t" style="color:#94b4cc">Net Growth Potential (Current + Future)</div>
-        <div style="font-size:9px;color:#8ba8c4;margin-bottom:8px;margin-top:-4px">Phase 1 is live · Phase 2 & Full are projections (see Coming Soon tab)</div>
-        <div style="display:flex;align-items:flex-end;height:180px;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)" id="phase-chart"></div>
-      </div>
-
-      <!-- RATE EDITOR -->
-      <div class="card" style="border-color:rgba(251,191,36,0.2)">
-        <div class="card-t" style="color:var(--amber)">✏️ Edit Cabin Nightly Rate</div>
-        <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:4px">
-          <div>
-            <div class="edit-label" style="color:#8ba8c4">🏕️ Cabin Rate</div>
-            <div style="display:flex;align-items:center;gap:5px"><span style="color:#8ba8c4;font-size:12px">$</span><input class="edit-field amber" id="rate-cabin" type="number" min="50" max="1000"></div>
-          </div>
-        </div>
-        <!-- Hidden inputs for treehouse/dome to keep scenarios math working -->
-        <input type="hidden" id="rate-tree">
-        <input type="hidden" id="rate-dome">
-        <button class="save-btn amber" onclick="saveRates()">Save Cabin Rate</button>
-        <div style="font-size:9px;color:#8ba8c4;margin-top:8px">🌲 Treehouse and 🔭 Dome rates are saved with current values.</div>
-      </div>
-    </div>
-
-    <!-- CABINS -->
-    <div class="panel" id="rc">
-      <div style="font-size:20px;font-weight:800;margin-bottom:4px">🏕️ Creek Cabins</div>
-      <div style="font-size:10px;color:#8ba8c4;margin-bottom:14px">Phase 1 · $80,175 cash · Zero debt</div>
-      <div id="cabin-scenarios" style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px"></div>
-      <div class="card">
-        <div class="card-t" style="color:#94b4cc">Monthly Revenue Seasonality</div>
-        <div class="season-wrap" id="season-chart"></div>
-      </div>
-      <div class="card">
-        <div class="card-t" style="color:#94b4cc">Build Cost Breakdown</div>
-        <div id="build-list" style="display:grid;gap:5px;margin-top:8px"></div>
-      </div>
-    </div>
-
-    <!-- LEDGER (PIN PROTECTED) -->
-    <div class="panel" id="rl">
-      <div style="font-size:20px;font-weight:800;margin-bottom:4px;color:#eef6ff" style="color:#eef6ff">Income & Expense Ledger</div>
-      <div style="font-size:10px;color:#8ba8c4;margin-bottom:14px" style="color:#8ba8c4" id="ret-ledger-sub">CGT Creekside Retreats LLC · 2026</div>
+    <!-- LEDGER -->
+    <div class="panel on" id="rl">
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px;color:#eef6ff">Income & Expense Ledger</div>
+      <div style="font-size:10px;color:#8ba8c4;margin-bottom:14px" id="ret-ledger-sub">CGT Creekside Retreats LLC · 2026</div>
       <div id="ret-ledger-content"></div>
     </div>
 
-    <!-- FINANCIALS -->
-    <div class="panel" id="rf">
-      <div style="font-size:20px;font-weight:800;margin-bottom:14px">Financials</div>
-      <div id="fin-content"></div>
+    <!-- ANALYTICS -->
+    <div class="panel" id="ra">
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px;color:#eef6ff">Expense Analytics</div>
+      <div style="font-size:10px;color:#8ba8c4;margin-bottom:14px">Where the money went — by category</div>
+      <div id="ret-analytics"></div>
     </div>
 
   </div>
@@ -412,63 +329,25 @@ body.share-view .edit-field{pointer-events:none}
       <div><div class="edit-label" style="color:#8ba8c4">Beds/Baths</div><input class="edit-field" id="m-beds" placeholder="2/1"></div>
       <div><div class="edit-label" style="color:#8ba8c4">Sq Ft</div><input class="edit-field" id="m-sqft" placeholder="900" type="number"></div>
     </div>
-
-    <div class="m-sec">Purchase</div>
     <div class="m-g2">
       <div><div class="edit-label" style="color:#8ba8c4">Purchase Date</div><input class="edit-field" id="m-acquired" type="date"></div>
       <div><div class="edit-label" style="color:#8ba8c4">First Rent Month</div><input class="edit-field" id="m-rentstart" type="month"></div>
     </div>
     <div class="m-hint">The ledger counts this property's rent starting from First Rent Month (blank = purchase month), so a mid-year buy doesn't get a full year of income.</div>
-    <div class="edit-label" style="color:#8ba8c4">Appraised / Purchase Value $</div>
-    <input class="edit-field" id="m-appraised" placeholder="85000" type="number">
 
-    <div id="m-fin-wrap">
-      <div class="m-sec">Financing</div>
-      <div class="edit-label" style="color:#8ba8c4">How is it financed?</div>
-      <select class="edit-field" id="m-fin" onchange="onFinChange()">
-        <option value="own">Its own loan</option>
-        <option value="blanket">Added to the blanket loan</option>
-        <option value="cash">Cash / LOC (no dedicated loan)</option>
-      </select>
-      <div class="m-hint" id="m-fin-hint"></div>
-      <div id="m-loan-wrap">
-        <div class="m-g2">
-          <div><div class="edit-label" style="color:#8ba8c4">Loan Amount $</div><input class="edit-field" id="m-loan-amt" placeholder="62000" type="number"></div>
-          <div><div class="edit-label" style="color:#8ba8c4">First Payment Date</div><input class="edit-field" id="m-loan-first" type="date"></div>
-        </div>
-        <div class="m-g3">
-          <div><div class="edit-label" style="color:#8ba8c4">Rate %</div><input class="edit-field" id="m-loan-rate" placeholder="6.5" type="number" step="0.01"></div>
-          <div><div class="edit-label" style="color:#8ba8c4">Term (yrs)</div><input class="edit-field" id="m-loan-term" placeholder="20" type="number"></div>
-          <div><div class="edit-label" style="color:#8ba8c4">Payment $/mo</div><input class="edit-field" id="m-loan-pmt" placeholder="auto" type="number" step="0.01"></div>
-        </div>
-        <div class="m-hint">Leave Payment blank and it's calculated from amount, rate and term.</div>
-      </div>
-    </div>
-
-    <div class="m-sec">Tenant &amp; Income</div>
+    <div class="m-sec">Tenant &amp; Rent</div>
     <div class="m-g2">
       <div><div class="edit-label" style="color:#8ba8c4">Tenant Name</div><input class="edit-field" id="m-contact" placeholder="Leave blank if vacant"></div>
       <div><div class="edit-label" style="color:#8ba8c4">Tenant Phone</div><input class="edit-field" id="m-phone" placeholder="(417) 555-0000" type="tel"></div>
     </div>
-    <div class="m-g3">
-      <div><div class="edit-label" style="color:#8ba8c4">Current Rent $</div><input class="edit-field" id="m-rent" placeholder="0 if vacant" type="number"></div>
-      <div><div class="edit-label" style="color:#8ba8c4">Projected Rent $</div><input class="edit-field" id="m-projected" placeholder="900" type="number"></div>
+    <div class="m-g2">
+      <div><div class="edit-label" style="color:#8ba8c4">Monthly Rent $</div><input class="edit-field" id="m-rent" placeholder="0 if vacant" type="number"></div>
       <div><div class="edit-label" style="color:#8ba8c4">Deposit $</div><input class="edit-field" id="m-deposit" placeholder="0" type="number"></div>
     </div>
-    <div class="m-g3">
-      <div><div class="edit-label" style="color:#8ba8c4">Water/Trash $</div><input class="edit-field" id="m-wt" placeholder="100" type="number"></div>
-      <div><div class="edit-label" style="color:#8ba8c4">Pest $</div><input class="edit-field" id="m-pest" placeholder="20" type="number"></div>
-      <div><div class="edit-label" style="color:#8ba8c4">Fees You Keep $</div><input class="edit-field" id="m-ownerkept" placeholder="0" type="number"></div>
+    <div class="m-g2">
+      <div><div class="edit-label" style="color:#8ba8c4">Water/Trash $</div><input class="edit-field" id="m-wt" placeholder="0" type="number"></div>
+      <div><div class="edit-label" style="color:#8ba8c4">Pest $</div><input class="edit-field" id="m-pest" placeholder="0" type="number"></div>
     </div>
-    <div class="m-hint">Fees You Keep = the part of water/trash + pest that stays with you (counts toward NOI).</div>
-
-    <div class="m-sec">Monthly Expenses</div>
-    <div class="m-g3">
-      <div><div class="edit-label" style="color:#8ba8c4">Taxes $/mo</div><input class="edit-field" id="m-taxes" placeholder="20" type="number" step="0.01"></div>
-      <div><div class="edit-label" style="color:#8ba8c4">Insurance $/mo</div><input class="edit-field" id="m-ins" placeholder="85" type="number" step="0.01"></div>
-      <div><div class="edit-label" style="color:#8ba8c4">Repair Reserve $</div><input class="edit-field" id="m-repair" placeholder="auto" type="number" step="0.01"></div>
-    </div>
-    <div class="m-hint">Blank Repair Reserve = sq ft ÷ 18, same as your other houses.</div>
 
     <div class="edit-label" style="color:#8ba8c4">Notes (optional)</div>
     <input class="edit-field" id="m-note" placeholder="Any special notes...">
@@ -1068,7 +947,9 @@ function healProperties() {
       if(missing || force){
         if(p[f] !== def[f]){
           p[f] = def[f];
-          healed = true;
+          // Only a field that actually lives in the cloud table is worth
+          // re-saving; otherwise this fired (and re-wrote every row) on every load.
+          if(SCHEMA_FIELDS.indexOf(f) >= 0) healed = true;
         }
       }
     }
@@ -1209,18 +1090,27 @@ function fp(n){ return n.toFixed(2)+'%'; }
 // RENDER ALL
 // ════════════════════════════════════════
 function renderAll() {
-  renderInvOverview();
+  // v6.0: the app is the ledgers, an expense analytics view, and a simple
+  // property list. (The old Overview / Bank Summary / Cabins / Financials
+  // screens were retired; their render functions further down are unused.)
   renderMasterSheet();
-  renderProps();
-  renderBankContent();
-  updateRetUI();
-  renderCabinScenarios();
-  renderSeasonChart();
-  renderBuildList();
-  renderFullKpis();
-  renderUnitBars();
-  renderFinContent();
-  populateRateInputs();
+  // Don't redraw a ledger while someone is typing an entry into it — the
+  // background refresh would wipe the half-filled form.
+  if(!ledgerBusy('inv-ledger-content')) renderInvLedger();
+  if(!ledgerBusy('ret-ledger-content')) renderRetLedger();
+  renderAnalytics();
+}
+
+// True while the user is working inside a ledger: a field there has focus, or
+// an add-entry box has something typed in it.
+function ledgerBusy(containerId){
+  var c = document.getElementById(containerId);
+  if(!c) return false;
+  if(document.activeElement && c.contains(document.activeElement) &&
+     /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return true;
+  var inputs = c.querySelectorAll('input.edit-field');
+  for(var i=0;i<inputs.length;i++){ if(String(inputs[i].value||'').trim() !== '') return true; }
+  return false;
 }
 
 // ════════════════════════════════════════
@@ -1519,21 +1409,10 @@ function renderMasterSheet() {
     {key:'beds',       label:'Beds'},
     {key:'sqft',       label:'SqFt'},
     {key:'deposit',    label:'Deposit'},
-    {key:'proj',       label:'Proj Rent'},
-    {key:'rent',       label:'Curr Rent'},
+    {key:'rent',       label:'Rent'},
     {key:'wt',         label:'W/Trash'},
     {key:'pest',       label:'Pest'},
-    {key:'taxes',      label:'Taxes'},
-    {key:'ins',        label:'Insurance'},
-    {key:'total',      label:'Total/Mo'},
-    {key:'pmt',        label:'Payment'},
-    {key:'noi',        label:'NOI'},
-    {key:'appr',       label:'Appraised'},
-    {key:'eq',         label:'Equity'},
-    {key:'dscr',       label:'DSCR'},
-    {key:'ltv',        label:'LTV'},
-    {key:'roi',        label:'ROI'},
-    {key:'cap',        label:'Cap Rate'}
+    {key:'total',      label:'Total/Mo'}
   ];
 
   // Map column key → editable property field, with input type
@@ -1821,62 +1700,304 @@ async function saveProp(id) {
   renderAll();
 }
 
-function renderAnalytics() {
-  // 10-Year Equity Projection at 4.5% appreciation, with LTV column
-  var st = portfolioStats();
-  var currentValue = st.totalVal;
-  var currentLoan = st.totalLoan;
-  var annualPaydown = st.totalPayments * 12 * 0.15; // ~15% of payment goes to principal on avg
-  var rate = 0.045;
+// ════════════════════════════════════════
+// EXPENSE CATEGORIES + PROPERTY MATCHING
+// Every expense gets a category. If one was picked by hand it is stored on
+// the entry (`category`); otherwise it is worked out from the notes each time,
+// so nothing is written to the ledger until someone actually chooses.
+// ════════════════════════════════════════
+var EXP_CATS = ['Repairs & Maintenance','Construction & Improvements','Appliances','Utilities',
+                'Taxes','Insurance','Pest Control','Landscaping & Grounds','Furnishings & Supplies',
+                'Tools & Equipment','Professional & Admin','Other'];
+var CAT_COLORS = {'Repairs & Maintenance':'#fb7185','Construction & Improvements':'#38bdf8','Appliances':'#a78bfa',
+                  'Utilities':'#00d4aa','Taxes':'#fbbf24','Insurance':'#f472b6','Pest Control':'#fb923c',
+                  'Landscaping & Grounds':'#4ade80','Furnishings & Supplies':'#c084fc','Tools & Equipment':'#94a3b8',
+                  'Professional & Admin':'#60a5fa','Other':'#64748b'};
 
-  var projHtml = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px">';
-  projHtml += '<tr style="background:rgba(0,245,160,0.08)">';
-  projHtml += '<th style="padding:8px;text-align:left;color:#8ba8c4;font-size:9px;text-transform:uppercase">Year</th>';
-  projHtml += '<th style="padding:8px;text-align:right;color:#8ba8c4;font-size:9px;text-transform:uppercase">Portfolio Value</th>';
-  projHtml += '<th style="padding:8px;text-align:right;color:#8ba8c4;font-size:9px;text-transform:uppercase">Loan Balance</th>';
-  projHtml += '<th style="padding:8px;text-align:right;color:var(--emerald);font-size:9px;text-transform:uppercase">Your Equity</th>';
-  projHtml += '<th style="padding:8px;text-align:right;color:var(--amber);font-size:9px;text-transform:uppercase">Equity Gain</th>';
-  projHtml += '<th style="padding:8px;text-align:right;color:var(--teal);font-size:9px;text-transform:uppercase">LTV</th>';
-  projHtml += '</tr>';
+// Ordered rules — first match wins. Rentals and the Retreats build read
+// differently, so each has its own list and its own fallback.
+var CAT_RULES_INV = [
+  [/insur/, 'Insurance'],
+  [/tax service|tax filing|survey|software|soil test|renewal|storage unit|legal|accountant/, 'Professional & Admin'],
+  [/\btax/, 'Taxes'],
+  [/pest/, 'Pest Control'],
+  [/\bbills?\b|water and tra|trash service|propane|\bfuel\b|water adjust/, 'Utilities'],
+  [/repair|\bfix|leak|clog|touch ?up|patch/, 'Repairs & Maintenance'],
+  [/appliance|fridge|\boven|dishwasher|ac window|dehumidifier|microwave|\bwasher|\bstove/, 'Appliances'],
+  [/floor|drywall|paint|cabinet|mini ?split|hvac|roof|lumber|panel|remodel|\btrim|dumpster|\bdoors\b|siding|\bdeck/, 'Construction & Improvements'],
+  [/landscap|\btree|mulch|mow|gravel/, 'Landscaping & Grounds'],
+  [/replacement|septic|water heater|sump|plumbing|electric|filter|clean|sink|toilet|faucet|\bfan\b|flush/, 'Repairs & Maintenance'],
+  [/\btools?\b|trailer|tractor/, 'Tools & Equipment'],
+  [/material|labor|supplies|screws/, 'Construction & Improvements']
+];
+var CAT_RULES_RET = [
+  [/insur/, 'Insurance'],
+  [/tax service|tax filing|survey|soil test|photo|sponsor|\bsigns?\b/, 'Professional & Admin'],
+  [/\btax/, 'Taxes'],
+  [/pest/, 'Pest Control'],
+  [/\bbills?\b|trash service|propane|\bfuel\b|\bgas\b|fiber optic/, 'Utilities'],
+  [/repair|\bfix/, 'Repairs & Maintenance'],
+  [/chainsaw|mower|\btools?\b|trailer|drill|auger|\bgun\b|hose and reel/, 'Tools & Equipment'],
+  [/landscap|tree|mulch|shrub|flower|plant|mowing|gravel|\brock\b|edging|fertiliz|weed|timber/, 'Landscaping & Grounds'],
+  [/furnish|pillow|duvet|towel|sheet|curtain|\brugs?\b|lamp|decor|chairs|mirror|blanket|restock|totes|batteries|guest book|\btvs?\b|firewood|cleaning|charcuterie|filters|supplies snacks/, 'Furnishings & Supplies'],
+  [/appliance|hot tub|\boven/, 'Appliances'],
+  [/lunch/, 'Other']
+];
 
-  var baseEquity = currentValue - currentLoan;
-  var val = currentValue; var loan = currentLoan;
+function guessCategory(t, biz){
+  var txt = String((t && t.notes) || '').toLowerCase();
+  if(!txt.trim()) txt = String((t && t.cat) || '').toLowerCase(); // old entries: notes blank, type in `cat`
+  var rules = biz === 'ret' ? CAT_RULES_RET : CAT_RULES_INV;
+  for(var i=0;i<rules.length;i++){ if(rules[i][0].test(txt)) return rules[i][1]; }
+  // The Retreats ledger is mostly the cabin build; a rental expense with no
+  // recognizable words is left as Other.
+  return biz === 'ret' ? 'Construction & Improvements' : 'Other';
+}
+// The category to show for an entry: the one picked by hand, else the guess.
+function entryCat(t, biz){
+  if(t && t.category && EXP_CATS.indexOf(t.category) >= 0) return t.category;
+  return guessCategory(t, biz);
+}
 
-  // LTV color helper — green=safe, amber=watch, rose=risky
-  function ltvColor(pct){ return pct < 50 ? 'var(--emerald)' : pct < 70 ? 'var(--amber)' : 'var(--rose)'; }
-
-  // Current row
-  var ltvNow = val>0 ? (loan/val*100) : 0;
-  projHtml += '<tr style="border-bottom:1px solid var(--border)">';
-  projHtml += '<td style="padding:8px;color:#94b4cc;font-weight:700">Now</td>';
-  projHtml += '<td style="padding:8px;text-align:right;color:#eef6ff">'+f$(val)+'</td>';
-  projHtml += '<td style="padding:8px;text-align:right;color:var(--rose)">'+f$(loan)+'</td>';
-  projHtml += '<td style="padding:8px;text-align:right;color:var(--emerald);font-weight:700">'+f$(val-loan)+'</td>';
-  projHtml += '<td style="padding:8px;text-align:right;color:#8ba8c4">—</td>';
-  projHtml += '<td style="padding:8px;text-align:right;color:'+ltvColor(ltvNow)+';font-weight:700">'+ltvNow.toFixed(0)+'%</td>';
-  projHtml += '</tr>';
-
-  for(var yr=1;yr<=10;yr++){
-    val = val * (1 + rate);
-    loan = Math.max(loan - annualPaydown, 0);
-    var equity = val - loan;
-    var gain = equity - baseEquity;
-    var ltvYr = val>0 ? (loan/val*100) : 0;
-    var isEven = yr % 2 === 0;
-    projHtml += '<tr style="border-bottom:1px solid var(--border);background:'+( isEven?'rgba(255,255,255,0.02)':'transparent')+'">';
-    projHtml += '<td style="padding:8px;color:#94b4cc;font-weight:600">'+(2026+yr-1)+'</td>';
-    projHtml += '<td style="padding:8px;text-align:right;color:#eef6ff">'+f$(val)+'</td>';
-    projHtml += '<td style="padding:8px;text-align:right;color:var(--rose)">'+f$(loan)+'</td>';
-    projHtml += '<td style="padding:8px;text-align:right;color:var(--emerald);font-weight:700">'+f$(equity)+'</td>';
-    projHtml += '<td style="padding:8px;text-align:right;color:var(--amber);font-weight:600">+'+f$(gain)+'</td>';
-    projHtml += '<td style="padding:8px;text-align:right;color:'+ltvColor(ltvYr)+';font-weight:700">'+ltvYr.toFixed(0)+'%</td>';
-    projHtml += '</tr>';
+// ── Property matching ──
+// Ledger entries were typed loosely ("410 E beaver st", "Jefferson St",
+// "13 Cynder ln"). This maps what was typed to a real property:
+//   {addr:'410 East Beaver St.'}  matched
+//   {general:true}                blank / "All" / "All properties"
+//   {raw:'403 4th st'}            can't tell — shown as Unassigned
+var ADDR_NOISE = {st:1,street:1,ct:1,court:1,ln:1,lane:1,rd:1,road:1,ave:1,avenue:1,dr:1,drive:1,blvd:1,
+                  n:1,s:1,e:1,w:1,north:1,south:1,east:1,west:1};
+function addrParts(a){
+  var toks = String(a||'').toLowerCase().replace(/[.,]/g,' ').split(/\s+/).filter(Boolean);
+  var num = (toks.length && /^\d+$/.test(toks[0])) ? toks.shift() : '';
+  var words = toks.filter(function(w){ return !ADDR_NOISE[w]; });
+  return {num:num, words:words};
+}
+function resolveProp(raw){
+  var n = String(raw||'').toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').trim();
+  if(!n || n === 'all' || n.indexOf('all ') === 0 || n.indexOf('addresses') >= 0 || n === 'general') return {general:true};
+  var props = state.properties || [];
+  // 1) exact, or one is the start of the other
+  var hits = props.filter(function(p){
+    var pn = String(p.addr||'').toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').trim();
+    return pn && (pn === n || pn.indexOf(n) === 0 || n.indexOf(pn) === 0);
+  });
+  if(hits.length === 1) return {addr:hits[0].addr};
+  // 2) same house number (if one was typed) and every street word matches
+  var t = addrParts(n);
+  var parts = props.map(function(p){ return {p:p, a:addrParts(p.addr)}; });
+  if(t.words.length){
+    hits = parts.filter(function(x){
+      if(t.num && x.a.num !== t.num) return false;
+      return t.words.every(function(w){ return x.a.words.indexOf(w) >= 0; });
+    });
+    if(hits.length === 1) return {addr:hits[0].p.addr};
   }
-  projHtml += '</table></div>';
-  projHtml += '<div style="font-size:9px;color:#8ba8c4;margin-top:10px;padding:8px;background:rgba(0,245,160,0.04);border-radius:8px">📈 Based on 4.5% annual appreciation (Ozarks historical avg) · Loan paydown estimated from current payment schedule · LTV color: green&lt;50% · amber&lt;70% · rose≥70% · Does not include new acquisitions or Airbnb assets</div>';
+  // 3) the house number alone, when only one property has it (covers typos
+  //    in the street name)
+  if(t.num){
+    hits = parts.filter(function(x){ return x.a.num === t.num; });
+    if(hits.length === 1) return {addr:hits[0].p.addr};
+  }
+  return {raw:String(raw).trim()};
+}
+function propLabel(t){
+  var r = resolveProp(t && t.prop);
+  return r.general ? 'All / General' : r.addr ? r.addr : r.raw;
+}
 
-  var ep = document.getElementById('equity-proj');
-  if(ep) ep.innerHTML = projHtml;
+// ── Inline pickers used in the ledger expense tables ──
+function catCellSelect(which, idx, t, biz){
+  var cur = entryCat(t, biz);
+  var picked = !!(t.category && EXP_CATS.indexOf(t.category) >= 0);
+  var h = '<select class="cell-sel'+(picked?'':' auto')+'" title="'+(picked?'Category':'Auto-picked from the notes — tap to change')+'" onchange="setLedgerCat(\''+which+'\','+idx+',this.value)">';
+  EXP_CATS.forEach(function(c){ h += '<option value="'+escHtml(c)+'"'+(c===cur?' selected':'')+'>'+escHtml(c)+'</option>'; });
+  return h + '</select>';
+}
+function propCellSelect(idx, t){
+  var r = resolveProp(t.prop);
+  var h = '<select class="cell-sel'+(r.raw?' warn':'')+'" title="'+(r.raw?'Not matched to a property — pick one':'Property')+'" onchange="setLedgerProp('+idx+',this.value)">';
+  if(r.raw) h += '<option value="__keep__" selected>'+escHtml(r.raw)+' ?</option>';
+  h += '<option value="All"'+(r.general?' selected':'')+'>All / General</option>';
+  state.properties.forEach(function(p){
+    h += '<option value="'+escHtml(p.addr)+'"'+(r.addr===p.addr?' selected':'')+'>'+escHtml(p.addr)+'</option>';
+  });
+  return h + '</select>';
+}
+function setLedgerCat(which, idx, val){
+  if(SHARE_VIEW) return;
+  var m = LEDGER_MAP[which]; if(!m) return;
+  var e = m.arr()[idx]; if(!e || EXP_CATS.indexOf(val) < 0) return;
+  e.category = val;
+  saveLedgers();
+  showToast('✓ Category saved');
+  if(which.indexOf('inv') === 0) renderInvLedger(); else renderRetLedger();
+  renderAnalytics();
+}
+function setLedgerProp(idx, val){
+  if(SHARE_VIEW || val === '__keep__') return;
+  var e = INV_2026_EXP[idx]; if(!e) return;
+  e.prop = val;
+  saveLedgers();
+  showToast('✓ Property saved');
+  renderInvLedger();
+  renderAnalytics();
+}
+function catSelectHtml(id){
+  var o = '<select class="edit-field" id="'+id+'"><option value="">Auto (from the notes)</option>';
+  EXP_CATS.forEach(function(c){ o += '<option value="'+escHtml(c)+'">'+escHtml(c)+'</option>'; });
+  return o + '</select>';
+}
+
+// ════════════════════════════════════════
+// EXPENSE ANALYTICS
+// Reads the same ledger year you're viewing. Tap a category to see it broken
+// out by property and to list the entries behind it.
+// ════════════════════════════════════════
+var analyticsCat = {inv:'Repairs & Maintenance', ret:'__all__'};
+function setAnalyticsCat(biz, idx){
+  analyticsCat[biz] = idx < 0 ? '__all__' : EXP_CATS[idx];
+  renderAnalytics();
+}
+// Jump from Analytics to that property's expenses in the ledger
+function goLedgerProp(i){
+  var p = state.properties[i]; if(!p) return;
+  invLedgerFilter = p.addr;
+  invDropdowns['inv-d2'] = true;
+  showTab('inv', 'il');
+}
+function renderAnalytics(){ renderAnalyticsFor('inv'); renderAnalyticsFor('ret'); }
+
+function renderAnalyticsFor(biz){
+  var el = document.getElementById(biz+'-analytics');
+  if(!el) return;
+  var isInv = (biz === 'inv');
+  var exp = isInv ? INV_2026_EXP : RET_2026_EXP;
+  var other = isInv ? INV_2026_OTHER : RET_2026_OTHER;
+  var accent = isInv ? '#00f5a0' : '#fbbf24';
+  var LY = ledgerYear;
+  var sel = analyticsCat[biz];
+
+  var total = 0, byCat = {}, byProp = {}, unassigned = {}, unTotal = 0, unCount = 0;
+  var rows = exp.map(function(t){
+    var c = entryCat(t, biz), amt = t.amt || 0, r = isInv ? resolveProp(t.prop) : {general:true};
+    var pl = r.general ? 'All / General' : r.addr ? r.addr : 'Unassigned';
+    total += amt;
+    byCat[c] = (byCat[c]||0) + amt;
+    if(!byProp[pl]) byProp[pl] = {total:0, cats:{}, n:0};
+    byProp[pl].total += amt; byProp[pl].n++; byProp[pl].cats[c] = (byProp[pl].cats[c]||0) + amt;
+    if(r.raw){ unassigned[r.raw] = 1; unTotal += amt; unCount++; }
+    return {t:t, cat:c, prop:pl, amt:amt};
+  });
+  var cats = EXP_CATS.filter(function(c){ return byCat[c] > 0; }).sort(function(a,b){ return byCat[b]-byCat[a]; });
+  var maxCat = cats.length ? byCat[cats[0]] : 0;
+  function pct(v){ return total > 0 ? Math.round(v/total*100)+'%' : '0%'; }
+
+  var html = ledgerYearPills(accent);
+
+  if(!exp.length){
+    html += '<div class="card" style="text-align:center;color:#8ba8c4;font-size:12px;padding:22px">No '+LY+' expenses yet. Add them in the Ledger and they show up here.</div>';
+    el.innerHTML = html; return;
+  }
+
+  // Headline numbers
+  var kp = [{l:LY+' Expenses', v:f$(total), c:'#fb7185', s:exp.length+' entries'}];
+  (isInv ? ['Repairs & Maintenance','Construction & Improvements','Utilities'] : cats.slice(0,3)).forEach(function(c){
+    kp.push({l:c, v:f$(byCat[c]||0), c:CAT_COLORS[c]||'#94a3b8', s:pct(byCat[c]||0)+' of total'});
+  });
+  html += '<div class="kpi-grid">';
+  kp.forEach(function(k){
+    html += '<div class="kpi" style="border-top:2px solid '+k.c+'"><div class="kpi-l" style="color:#8ba8c4">'+escHtml(k.l)+'</div><div class="kpi-v" style="color:'+k.c+'">'+k.v+'</div><div class="kpi-s" style="color:#8ba8c4">'+k.s+'</div></div>';
+  });
+  html += '</div>';
+
+  // By category
+  html += '<div class="card"><div class="card-t" style="color:#94b4cc">By Category</div>';
+  html += '<div style="font-size:9px;color:#8ba8c4;margin:-4px 0 8px">Tap a category to break it out below</div>';
+  html += '<div class="an-row'+(sel==='__all__'?' on':'')+'" onclick="setAnalyticsCat(\''+biz+'\',-1)"><div class="an-name" style="font-weight:700">All categories</div><div class="an-bar"></div><div class="an-amt">'+f$(total)+'</div><div class="an-pct">100%</div></div>';
+  cats.forEach(function(c){
+    var w = maxCat > 0 ? Math.max(2, byCat[c]/maxCat*100) : 0;
+    html += '<div class="an-row'+(sel===c?' on':'')+'" onclick="setAnalyticsCat(\''+biz+'\','+EXP_CATS.indexOf(c)+')">';
+    html += '<div class="an-name">'+escHtml(c)+'</div>';
+    html += '<div class="an-bar"><div style="width:'+w.toFixed(1)+'%;background:'+(CAT_COLORS[c]||'#94a3b8')+'"></div></div>';
+    html += '<div class="an-amt">'+f$(byCat[c])+'</div><div class="an-pct">'+pct(byCat[c])+'</div></div>';
+  });
+  html += '</div>';
+
+  var selLabel = sel === '__all__' ? 'All Expenses' : sel;
+  var selColor = sel === '__all__' ? accent : (CAT_COLORS[sel]||accent);
+  var selRows = rows.filter(function(r){ return sel === '__all__' || r.cat === sel; });
+  var selTotal = selRows.reduce(function(s,r){ return s + r.amt; }, 0);
+
+  // Selected category by property (rentals only)
+  if(isInv){
+    var pp = {};
+    selRows.forEach(function(r){ pp[r.prop] = (pp[r.prop]||0) + r.amt; });
+    var names = Object.keys(pp).sort(function(a,b){ return pp[b]-pp[a]; });
+    var maxP = names.length ? pp[names[0]] : 0;
+    html += '<div class="card"><div class="card-t" style="color:'+selColor+'">'+escHtml(selLabel)+' — by Property</div>';
+    html += '<div style="font-size:9px;color:#8ba8c4;margin:-4px 0 8px">'+f$(selTotal)+' across '+names.length+(names.length===1?' property':' properties')+' · tap a property to open its expenses</div>';
+    if(!names.length) html += '<div style="font-size:11px;color:#8ba8c4;padding:8px">Nothing in this category for '+LY+'.</div>';
+    names.forEach(function(nm){
+      var pi = -1;
+      for(var k=0;k<state.properties.length;k++){ if(state.properties[k].addr === nm){ pi = k; break; } }
+      var w = maxP > 0 ? Math.max(2, pp[nm]/maxP*100) : 0;
+      html += '<div class="an-row"'+(pi>=0?' onclick="goLedgerProp('+pi+')"':' style="cursor:default"')+'>';
+      html += '<div class="an-name"'+(nm==='Unassigned'?' style="color:#fbbf24"':'')+'>'+escHtml(nm)+'</div>';
+      html += '<div class="an-bar"><div style="width:'+w.toFixed(1)+'%;background:'+selColor+'"></div></div>';
+      html += '<div class="an-amt">'+f$(pp[nm])+'</div><div class="an-pct">'+(selTotal>0?Math.round(pp[nm]/selTotal*100):0)+'%</div></div>';
+    });
+    html += '</div>';
+  }
+
+  // The entries behind the selected category, biggest first
+  var top = selRows.slice().sort(function(a,b){ return b.amt-a.amt; });
+  var SHOW = 25;
+  html += '<div class="card"><div class="card-t" style="color:'+selColor+'">'+escHtml(selLabel)+' — Largest Entries</div>';
+  html += makeTable(top.slice(0,SHOW).map(function(r){
+    var row = ['<span style="color:#8ba8c4">'+escHtml(r.t.date||'')+'</span>'];
+    if(isInv) row.push(escHtml(r.prop));
+    if(sel === '__all__') row.push('<span style="color:'+(CAT_COLORS[r.cat]||'#94a3b8')+'">'+escHtml(r.cat)+'</span>');
+    row.push(escHtml(r.t.notes || r.t.cat || '—'));
+    row.push('<span style="color:#fb7185">'+f$(r.amt)+'</span>');
+    return row;
+  }), [{label:'Date'}].concat(isInv?[{label:'Property'}]:[]).concat(sel==='__all__'?[{label:'Category'}]:[]).concat([{label:'Notes'},{label:'Amount',right:true}]));
+  if(top.length > SHOW) html += '<div style="font-size:9px;color:#8ba8c4;margin-top:6px">Showing the '+SHOW+' largest of '+top.length+'. The full list is in the Ledger.</div>';
+  html += '</div>';
+
+  // Property × category grid (rentals only)
+  if(isInv){
+    var pnames = Object.keys(byProp).sort(function(a,b){ return byProp[b].total-byProp[a].total; });
+    html += '<div class="card" style="padding:0;overflow:hidden"><div style="padding:12px 14px;border-bottom:1px solid var(--border)"><div class="card-t" style="margin:0;color:#94b4cc">Property × Category</div></div>';
+    html += '<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:11px;min-width:'+(150+cats.length*96+90)+'px;width:100%">';
+    html += '<tr style="background:rgba(255,255,255,0.05)"><th style="position:sticky;left:0;background:#0a1524;padding:8px 10px;text-align:left;color:#94b4cc;font-size:10px;white-space:nowrap">Property</th>';
+    cats.forEach(function(c){ html += '<th style="padding:8px 10px;text-align:right;color:'+(CAT_COLORS[c]||'#94b4cc')+';font-size:10px;white-space:nowrap">'+escHtml(c)+'</th>'; });
+    html += '<th style="padding:8px 10px;text-align:right;color:#eef6ff;font-size:10px">Total</th></tr>';
+    pnames.forEach(function(nm, i){
+      var bg = i%2===0 ? '#0c1424' : '#081020';
+      html += '<tr style="border-bottom:1px solid rgba(255,255,255,0.05)"><td style="position:sticky;left:0;background:'+bg+';padding:7px 10px;white-space:nowrap;font-weight:600;color:'+(nm==='Unassigned'?'#fbbf24':'#cfe1f2')+'">'+escHtml(nm)+'</td>';
+      cats.forEach(function(c){ var v = byProp[nm].cats[c]||0; html += '<td style="padding:7px 10px;text-align:right;color:'+(v?'#cfe1f2':'#33475c')+'">'+(v?f$(v):'—')+'</td>'; });
+      html += '<td style="padding:7px 10px;text-align:right;font-weight:700;color:#fb7185">'+f$(byProp[nm].total)+'</td></tr>';
+    });
+    html += '<tr style="background:rgba(0,245,160,0.08);border-top:2px solid rgba(0,245,160,0.3);font-weight:700"><td style="position:sticky;left:0;background:#0a1628;padding:8px 10px;color:#00f5a0">TOTAL</td>';
+    cats.forEach(function(c){ html += '<td style="padding:8px 10px;text-align:right;color:#eef6ff">'+f$(byCat[c])+'</td>'; });
+    html += '<td style="padding:8px 10px;text-align:right;color:#fb7185">'+f$(total)+'</td></tr>';
+    html += '</table></div></div>';
+  }
+
+  // Housekeeping notes
+  var notes = [];
+  var autoCount = exp.filter(function(t){ return !(t.category && EXP_CATS.indexOf(t.category) >= 0); }).length;
+  if(autoCount) notes.push(autoCount+' of '+exp.length+' entries have a category that was auto-picked from the notes. To change one, open '+LY+' Expenses in the Ledger and tap its category.');
+  if(unCount) notes.push(unCount+' '+(unCount===1?'entry':'entries')+' ('+f$(unTotal)+') could not be matched to a property: '+Object.keys(unassigned).map(function(x){return '“'+escHtml(x)+'”';}).join(', ')+'. Pick the right property for '+(unCount===1?'it':'them')+' in the Ledger.');
+  var otherTotal = (other||[]).reduce(function(s,o){ return s + (o.amt||0); }, 0);
+  if(otherTotal) notes.push('Other Deductions ('+f$(otherTotal)+') are tracked separately in the Ledger and are not included here.');
+  if(notes.length){
+    html += '<div style="background:rgba(251,191,36,0.05);border:1px solid rgba(251,191,36,0.2);border-radius:12px;padding:12px 14px;margin-bottom:14px">';
+    notes.forEach(function(n){ html += '<div style="font-size:10px;color:#b9c9d9;padding:3px 0;line-height:1.5">• '+n+'</div>'; });
+    html += '</div>';
+  }
+  el.innerHTML = html;
 }
 
 // ════ LEDGER DATA ════
@@ -2024,9 +2145,9 @@ function setLedgerYear(y){
   if(y === ledgerYear) return;
   ledgerYear = y;
   loadLedgers();            // instant: this device's saved copy of that year
-  renderInvLedger(); renderRetLedger();
+  renderInvLedger(); renderRetLedger(); renderAnalytics();
   if(supabase){             // then confirm against the cloud
-    loadLedgersFromCloud().then(function(){ renderInvLedger(); renderRetLedger(); });
+    loadLedgersFromCloud().then(function(){ renderInvLedger(); renderRetLedger(); renderAnalytics(); });
   }
 }
 
@@ -2182,19 +2303,9 @@ function renderInvLedger() {
   });
   html += '</div></div>';
 
-  // Helper: filter transactions by address. Matches the full address first
-  // (so "410 High St." and "410 East Beaver St." stay separate); only falls
-  // back to the old house-number match for loosely typed legacy entries.
-  function normAddr(a){ return String(a||'').toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').trim(); }
-  function addrHit(a, b){ return a && b && (a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0); }
-  function txMatchesFilter(t){
-    var tp = normAddr(t.prop), f = normAddr(invLedgerFilter);
-    if(!tp) return false;
-    if(addrHit(tp, f)) return true;
-    var knownElsewhere = state.properties.some(function(p){ return addrHit(tp, normAddr(p.addr)); });
-    if(knownElsewhere) return false;
-    return tp.indexOf(f.split(' ')[0]) >= 0;
-  }
+  // Helper: filter transactions by property, using the same matching as
+  // Analytics (handles "410 E beaver st", "Jefferson St", etc.)
+  function txMatchesFilter(t){ return resolveProp(t.prop).addr === invLedgerFilter; }
   function filterTx(txs) {
     if(invLedgerFilter==='All') return txs;
     return txs.filter(txMatchesFilter);
@@ -2264,15 +2375,18 @@ function renderInvLedger() {
   html += makeDropdownBtn(LY+' Expenses ('+YTD+')', f$(d2total), 'inv-d2', '#fb7185', invDropdowns, true);
   html += '<div id="inv-d2" style="display:'+(invDropdowns['inv-d2']?'block':'none')+';margin-bottom:10px">';
   html += makeTable(d2tx.map(function(t){
-    var row = [t.date,t.prop,t.notes,'<span style="color:#fb7185">'+f$(t.amt)+'</span>'];
+    var origIdx = INV_2026_EXP.indexOf(t);
+    var row = [escHtml(t.date||''),
+               isEditMode ? propCellSelect(origIdx, t) : escHtml(propLabel(t)),
+               isEditMode ? catCellSelect('inv_exp', origIdx, t, 'inv') : escHtml(entryCat(t,'inv')),
+               escHtml(t.notes||''),'<span style="color:#fb7185">'+f$(t.amt)+'</span>'];
     if(isEditMode){
-      var origIdx = INV_2026_EXP.indexOf(t);
       row.push('<button onclick="delLedger(\'inv_exp\','+origIdx+')" style="background:rgba(251,113,133,0.15);border:1px solid rgba(251,113,133,0.35);color:#fb7185;padding:3px 8px;border-radius:6px;font-size:10px;cursor:pointer;font-family:inherit">✕</button>');
     }
     return row;
   }), isEditMode
-    ? [{label:'Date'},{label:'Property'},{label:'Notes'},{label:'Amount',right:true},{label:'',right:true}]
-    : [{label:'Date'},{label:'Property'},{label:'Notes'},{label:'Amount',right:true}]);
+    ? [{label:'Date'},{label:'Property'},{label:'Category'},{label:'Notes'},{label:'Amount',right:true},{label:'',right:true}]
+    : [{label:'Date'},{label:'Property'},{label:'Category'},{label:'Notes'},{label:'Amount',right:true}]);
   if(isEditMode){
     html += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08)">';
     html += '<div style="font-size:11px;font-weight:600;color:#fb7185;margin-bottom:8px">+ Add Expense</div>';
@@ -2281,6 +2395,7 @@ function renderInvLedger() {
     html += '<div><div class="edit-label" style="color:#8ba8c4">Amount $</div><input class="edit-field" id="inv26-amt" type="number" placeholder="500"></div>';
     html += '<div><div class="edit-label" style="color:#8ba8c4">Property</div>'+propSelectHtml('inv26-prop')+'</div>';
     html += '<div><div class="edit-label" style="color:#8ba8c4">Notes</div><input class="edit-field" id="inv26-notes" placeholder="Description"></div>';
+    html += '<div style="grid-column:1/-1"><div class="edit-label" style="color:#8ba8c4">Category</div>'+catSelectHtml('inv26-cat')+'</div>';
     html += '</div><button class="save-btn" onclick="addInv2026()">Add Expense</button></div>';
   }
   html += '</div>';
@@ -2377,15 +2492,17 @@ function renderRetLedger() {
   html += makeDropdownBtn(LY+' Expenses ('+YTD+')', f$(ret26ExpTotal), 'ret-d3', '#fb7185', retDropdowns, true);
   html += '<div id="ret-d3" style="display:'+(retDropdowns['ret-d3']?'block':'none')+';margin-bottom:10px">';
   html += makeTable(RET_2026_EXP.map(function(t){
-    var row = [t.date,t.notes,'<span style="color:#fb7185">'+f$(t.amt)+'</span>'];
+    var origIdx = RET_2026_EXP.indexOf(t);
+    var row = [escHtml(t.date||''),
+               isEditMode ? catCellSelect('ret_exp', origIdx, t, 'ret') : escHtml(entryCat(t,'ret')),
+               escHtml(t.notes||''),'<span style="color:#fb7185">'+f$(t.amt)+'</span>'];
     if(isEditMode){
-      var origIdx = RET_2026_EXP.indexOf(t);
       row.push('<button onclick="delLedger(\'ret_exp\','+origIdx+')" style="background:rgba(251,113,133,0.15);border:1px solid rgba(251,113,133,0.35);color:#fb7185;padding:3px 8px;border-radius:6px;font-size:10px;cursor:pointer;font-family:inherit">✕</button>');
     }
     return row;
   }), isEditMode
-    ? [{label:'Date'},{label:'Notes'},{label:'Amount',right:true},{label:'',right:true}]
-    : [{label:'Date'},{label:'Notes'},{label:'Amount',right:true}]);
+    ? [{label:'Date'},{label:'Category'},{label:'Notes'},{label:'Amount',right:true},{label:'',right:true}]
+    : [{label:'Date'},{label:'Category'},{label:'Notes'},{label:'Amount',right:true}]);
   if(isEditMode){
     html += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08)">';
     html += '<div style="font-size:11px;font-weight:600;color:#fb7185;margin-bottom:8px">+ Add Expense</div>';
@@ -2393,6 +2510,7 @@ function renderRetLedger() {
     html += '<div><div class="edit-label" style="color:#8ba8c4">Date</div><input class="edit-field" id="ret26-date" placeholder="5/1/'+ledgerYY()+'"></div>';
     html += '<div><div class="edit-label" style="color:#8ba8c4">Amount $</div><input class="edit-field" id="ret26-amt" type="number" placeholder="500"></div>';
     html += '<div style="grid-column:1/-1"><div class="edit-label" style="color:#8ba8c4">Notes</div><input class="edit-field" id="ret26-notes" placeholder="Description"></div>';
+    html += '<div style="grid-column:1/-1"><div class="edit-label" style="color:#8ba8c4">Category</div>'+catSelectHtml('ret26-cat')+'</div>';
     html += '</div><button class="save-btn" onclick="addRet2026()">Add Expense</button></div>';
   }
   html += '</div>';
@@ -2438,7 +2556,10 @@ function addInv2026(){
   var notes = document.getElementById('inv26-notes').value;
   if(!date||!amt){showToast('Enter date and amount');return;}
   if(!ledgerDateOk(date)) return;
-  INV_2026_EXP.push({date:date,prop:prop,notes:notes,amt:amt});
+  var entry = {date:date,prop:prop,notes:notes,amt:amt};
+  var catEl = document.getElementById('inv26-cat');
+  if(catEl && catEl.value) entry.category = catEl.value;
+  INV_2026_EXP.push(entry);
   saveLedgers();
   showToast('✓ Entry added!');
   renderInvLedger();
@@ -2473,7 +2594,10 @@ function addRet2026(){
   var notes = document.getElementById('ret26-notes').value;
   if(!date||!amt){showToast('Enter date and amount');return;}
   if(!ledgerDateOk(date)) return;
-  RET_2026_EXP.push({date:date,prop:'',cat:'',notes:notes,amt:amt});
+  var entry = {date:date,prop:'',cat:'',notes:notes,amt:amt};
+  var catEl = document.getElementById('ret26-cat');
+  if(catEl && catEl.value) entry.category = catEl.value;
+  RET_2026_EXP.push(entry);
   saveLedgers();
   showToast('✓ Entry added!');
   renderRetLedger();
@@ -2514,8 +2638,14 @@ var LEDGER_MAP = {
   'ret_other': {arr:function(){return RET_2026_OTHER;}, set:function(v){RET_2026_OTHER=v;}, key:'cgt_ret_2026_other', render:'renderRetLedger'}
 };
 
+// A background refresh that started before an entry was added could come back
+// with the older list and overwrite it. These two counters stop that: a pull
+// is skipped while saves are still in flight, and thrown away if anything was
+// saved while it was running.
+var ledgerEditSeq = 0, ledgerPending = 0;
 function saveLedgers(){
   var y = ledgerYear; // the year being viewed is the year being edited
+  ledgerEditSeq++;
   // Save locally as cache mirror
   for(var k in LEDGER_MAP){
     try { localStorage.setItem(ledgerLocalKey(k, y), JSON.stringify(LEDGER_MAP[k].arr())); } catch(e){}
@@ -2524,8 +2654,17 @@ function saveLedgers(){
   if(!supabase) return;
   Object.keys(LEDGER_MAP).forEach(function(k){
     var payload = {key:ledgerCloudKey(k, y), value:JSON.stringify(LEDGER_MAP[k].arr())};
+    ledgerPending++;
     supabase.from('settings').upsert(payload).then(function(res){
-      if(res && res.error) console.error('[ledger save] '+k+' '+y+':', fmtErr(res.error));
+      ledgerPending = Math.max(0, ledgerPending - 1);
+      if(res && res.error){
+        console.error('[ledger save] '+k+' '+y+':', fmtErr(res.error));
+        showToast('⚠ Ledger did not save to the cloud — '+fmtErr(res.error));
+      }
+    }, function(err){
+      ledgerPending = Math.max(0, ledgerPending - 1);
+      console.error('[ledger save] '+k+' '+y+':', err);
+      showToast('⚠ Ledger did not save to the cloud — check your connection');
     });
   });
 }
@@ -2553,7 +2692,9 @@ function loadLedgers(){
 // On first run for either user, also migrates any local-only entries up to cloud.
 async function loadLedgersFromCloud(){
   if(!supabase) return false;
+  if(ledgerPending > 0) return false; // saves still on their way up — don't pull over them
   var y = ledgerYear;
+  var seq = ledgerEditSeq;
   // Has this device already done the v4.3 first-time merge with the cloud?
   // (2026 only — that's the year that predates cloud sync.) Before that flag
   // is set, we MERGE local + cloud entries (preserving both). After it, and
@@ -2567,6 +2708,7 @@ async function loadLedgersFromCloud(){
     try {
       var res = await supabase.from('settings').select('value').eq('key', cloudKey);
       if(ledgerYear !== y) return false; // user switched years mid-load — drop this result
+      if(ledgerEditSeq !== seq) return false; // something was saved while this was loading — it's stale
       var hasCloudRow = res && res.data && res.data.length > 0;
       var cloudArr = null;
       if(hasCloudRow){
@@ -3112,18 +3254,6 @@ function mStr(id){ var e = mEl(id); return e ? String(e.value).trim() : ''; }
 function mNum(id){ var v = parseFloat(mStr(id)); return isNaN(v) ? 0 : v; }
 function mHas(id){ return mStr(id) !== ''; }
 
-function onFinChange(){
-  var fin = mStr('m-fin');
-  var wrap = mEl('m-loan-wrap'), hint = mEl('m-fin-hint');
-  if(wrap) wrap.style.display = (fin === 'own') ? 'block' : 'none';
-  if(hint){
-    hint.textContent =
-      fin === 'own'     ? 'Shows up as its own loan on the Bank Summary and in total debt service.' :
-      fin === 'blanket' ? 'Shares the blanket loan by value. If the blanket balance or payment went up, update those on the Bank Summary tab.' :
-                          'No loan or payment on this property. If you drew on the LOC, update Balance Owed on the Bank Summary tab.';
-  }
-}
-
 function fillPropModal(p){
   var editing = !!p;
   var isLand = editing && p.type === 'land';
@@ -3131,33 +3261,16 @@ function fillPropModal(p){
   mEl('m-save').textContent  = editing ? 'Save Changes' : 'Add Property';
   mEl('m-remove').style.display = (editing && isCustomProp(p)) ? 'block' : 'none';
   mEl('m-type-wrap').style.display = isLand ? 'none' : 'block';
-  mEl('m-fin-wrap').style.display  = isLand ? 'none' : 'block';
 
   p = p || {};
   mSet('m-addr', p.addr); mSet('m-city', editing ? p.city : 'Anderson');
   mSet('m-type', editing && !isLand ? (p.type || 'stable') : 'new');
   mSet('m-beds', p.beds); mSet('m-sqft', editing ? p.sqft : '');
   mSet('m-acquired', p.acquired); mSet('m-rentstart', p.rentStart);
-  mSet('m-appraised', editing ? p.appraised : '');
   mSet('m-contact', p.contact); mSet('m-phone', p.phone);
-  mSet('m-rent', editing ? p.rent : ''); mSet('m-projected', editing ? p.projected : '');
-  mSet('m-deposit', editing ? p.deposit : '');
+  mSet('m-rent', editing ? p.rent : ''); mSet('m-deposit', editing ? p.deposit : '');
   mSet('m-wt', editing ? p.watertrash : ''); mSet('m-pest', editing ? p.pest : '');
-  mSet('m-ownerkept', editing ? (p.ownerKept||0) : '');
-  mSet('m-taxes', editing ? p.taxes : ''); mSet('m-ins', editing ? p.ins : '');
-  mSet('m-repair', editing ? p.repair : '');
   mSet('m-note', p.note);
-
-  var fin = editing ? propFin(p) : 'own';
-  if(fin === 'land') fin = 'blanket';
-  mSet('m-fin', fin);
-  var ln = editing ? state.loans.find(function(l){return l.id === 'prop_'+p.id;}) : null;
-  mSet('m-loan-amt',   ln ? ln.anchorBalance : '');
-  mSet('m-loan-first', ln ? ln.firstPaymentDate : '');
-  mSet('m-loan-rate',  ln ? ln.rate : '');
-  mSet('m-loan-term',  ln ? ln.term : '');
-  mSet('m-loan-pmt',   ln ? ln.payment : '');
-  onFinChange();
 }
 
 function openAddProp() {
@@ -3224,69 +3337,37 @@ async function saveProperty() {
   if(dup){ showToast('That address is already in the portfolio'); return; }
   if(!supabase){ showToast('⚠ Not connected to cloud — try Sync'); return; }
 
-  var fin = isLand ? 'land' : (mStr('m-fin') || 'blanket');
-  var loanAmt = mNum('m-loan-amt'), loanRate = mNum('m-loan-rate'), loanTerm = mNum('m-loan-term');
-  var loanPmt = mHas('m-loan-pmt') ? mNum('m-loan-pmt') : calcAmortPayment(loanAmt, loanRate, loanTerm);
-  if(fin === 'own'){
-    if(loanAmt <= 0){ showToast('Enter the loan amount'); return; }
-    if(loanPmt <= 0){ showToast('Enter a payment, or rate + term so it can be calculated'); return; }
-  }
-
-  // Build the property row
-  var sqft = mNum('m-sqft');
+  // Build the property row. Fields this form doesn't show (loan, taxes,
+  // insurance, value...) are left exactly as they were on an existing
+  // property and start at zero on a new one.
   var prop = editing ? JSON.parse(JSON.stringify(existing)) : {
     id: state.properties.reduce(function(m,x){return Math.max(m, x.id||0);}, 0) + 1,
-    loan: 0, payment: 0
+    loan: 0, payment: 0, taxes: 0, ins: 0, repair: 0, appraised: 0
   };
   prop.addr = addr; prop.city = mStr('m-city');
   prop.contact = mStr('m-contact'); prop.phone = mStr('m-phone');
-  prop.beds = mStr('m-beds'); prop.sqft = sqft;
-  prop.rent = mNum('m-rent');
-  prop.projected = mHas('m-projected') ? mNum('m-projected') : prop.rent;
-  prop.deposit = mNum('m-deposit');
+  prop.beds = mStr('m-beds'); prop.sqft = mNum('m-sqft');
+  prop.rent = mNum('m-rent'); prop.deposit = mNum('m-deposit');
   prop.watertrash = mNum('m-wt'); prop.pest = mNum('m-pest');
-  prop.taxes = mHas('m-taxes') ? mNum('m-taxes') : 20;
-  prop.ins   = mHas('m-ins')   ? mNum('m-ins')   : 85;
-  prop.repair = mHas('m-repair') ? mNum('m-repair') : (sqft > 0 ? Math.round(sqft/18*100)/100 : 50);
-  prop.appraised = mNum('m-appraised');
   if(!isLand) prop.type = mStr('m-type') || 'new';
   prop.note = mStr('m-note');
 
-  var meta = { ownerKept: mNum('m-ownerkept'), acquired: mStr('m-acquired'), rentStart: mStr('m-rentstart'),
-               projected: prop.projected };
-  if(!isLand) meta.fin = fin;
+  // Extras: keep whatever was already stored, update the two dates
+  var oldMeta = (state.propMeta || {})[String(prop.id)] || {};
+  var meta = JSON.parse(JSON.stringify(oldMeta));
+  meta.acquired = mStr('m-acquired'); meta.rentStart = mStr('m-rentstart');
+  if(!editing){ meta.fin = 'cash'; meta.ownerKept = 0; }
 
   modalBusy = true;
   var btn = mEl('m-save'); var btnText = btn.textContent;
   btn.textContent = 'Saving…'; btn.disabled = true;
   try {
-    // 1) Property row
     var r1 = await writePropRow(editing ? 'update' : 'insert', prop);
     if(!r1.ok){ showToast('⚠ '+(editing?'Save':'Add')+' failed: '+fmtErr(r1.error)); return; }
 
-    // 2) Extras (financing / purchase date / owner-kept)
     var newMeta = JSON.parse(JSON.stringify(state.propMeta || {}));
     newMeta[String(prop.id)] = meta;
     var r2 = await saveSetting('prop_meta', newMeta);
-
-    // 3) Loans — add / update / drop this property's own loan
-    var loanId = 'prop_'+prop.id;
-    var oldLoan = state.loans.find(function(l){return l.id === loanId;});
-    var newLoans = state.loans.filter(function(l){return l.id !== loanId;});
-    if(fin === 'own'){
-      var ln = oldLoan ? JSON.parse(JSON.stringify(oldLoan)) : {
-        id: loanId, propId: prop.id, lender: '', position: '1st', color: '#38bdf8',
-        notes: 'Individual property loan'
-      };
-      ln.name = addr + ' Loan'; ln.props = addr + (prop.city ? ' — ' + prop.city : '');
-      ln.anchorBalance = loanAmt; ln.rate = loanRate; ln.term = loanTerm;
-      ln.payment = loanPmt; ln.firstPaymentDate = mStr('m-loan-first');
-      // Keep the LOC last in the list
-      var locIdx = newLoans.findIndex(function(l){return l.id === 'loc';});
-      if(locIdx >= 0) newLoans.splice(locIdx, 0, ln); else newLoans.push(ln);
-    }
-    var loansChanged = JSON.stringify(newLoans) !== JSON.stringify(state.loans);
-    var r3 = (r2.ok && loansChanged) ? await saveSetting('loans', newLoans) : {ok:true};
 
     // Commit locally — the property row is in the cloud at this point
     // (look up by id — a background refresh may have swapped the array meanwhile)
@@ -3295,10 +3376,6 @@ async function saveProperty() {
     if(r2.ok){
       state.propMeta = newMeta;
       try { localStorage.setItem('cgt_prop_meta', JSON.stringify(newMeta)); } catch(e){}
-      if(r3.ok && loansChanged){
-        state.loans = newLoans;
-        try { localStorage.setItem('cgt_loans', JSON.stringify(newLoans)); } catch(e){}
-      }
     }
     applyPropMeta();
     applyLoanAllocation();
@@ -3306,14 +3383,11 @@ async function saveProperty() {
 
     closeModal();
     if(!r2.ok){
-      showToast('⚠ '+(editing?'Saved':'Added')+', but financing/purchase details failed — tap ⚙ and save again');
-    } else if(!r3.ok){
-      showToast('⚠ '+(editing?'Saved':'Added')+', but the loan failed to save — tap ⚙ and save again');
+      showToast('⚠ '+(editing?'Saved':'Added')+', but the purchase/rent-start dates failed — tap ⚙ and save again');
     } else {
       showToast(editing ? '✓ Property saved' : '✓ Property added!');
     }
     renderAll();
-    renderInvLedger();
   } finally {
     modalBusy = false;
     btn.textContent = btnText; btn.disabled = false;
@@ -3414,7 +3488,8 @@ function showTab(biz, tabId) {
     if(t.getAttribute('data-tab')===tabId) t.classList.add(biz==='inv'?'ti':'tr');
   });
   // Lazy render
-  if(tabId==='ia') renderAnalytics();
+  if(tabId==='ia' || tabId==='ra') renderAnalytics();
+  if(tabId==='io') renderMasterSheet();
   if(tabId==='il') renderInvLedger();
   if(tabId==='rl') renderRetLedger();
 }
