@@ -213,7 +213,7 @@ body.share-view .edit-field{pointer-events:none}
   </div>
   <div class="header-right">
     <div class="sync-dot" id="syncDot" title="Connected"></div>
-    <span style="font-size:9px;color:#4a6580;letter-spacing:0.06em" title="App version">v5.2</span>
+    <span style="font-size:9px;color:#4a6580;letter-spacing:0.06em" title="App version">v5.3</span>
     <button class="sync-btn" onclick="syncData()" id="syncBtn">↻ Sync</button>
     <button onclick="resetToDefaults()" id="resetBtn" style="background:rgba(251,113,133,0.12);border:1px solid rgba(251,113,133,0.3);color:#fb7185;padding:6px 10px;border-radius:8px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit">⟳ Reset</button>
   </div>
@@ -641,7 +641,9 @@ function applyLoanAllocation(){
 // ════════════════════════════════════════
 // PROPERTY META (financing / purchase date / owner-kept fees)
 // ════════════════════════════════════════
-var META_FIELDS = ['fin','acquired','rentStart','ownerKept'];
+// 'projected' (projected rent) lives here too: the cloud properties table has
+// no column for it, so sending it there makes the whole save fail.
+var META_FIELDS = ['fin','acquired','rentStart','ownerKept','projected'];
 
 // How a property is financed: 'land' (creek loan), 'blanket' (default for
 // every original house), 'own' (its own loan), or 'cash' (no dedicated loan).
@@ -868,7 +870,7 @@ async function loadFromCloud() {
 // from DEFAULT_PROPS via healProperties() on every load.
 // ════════════════════════════════════════
 var SCHEMA_FIELDS = ['id','addr','city','contact','phone','beds','deposit',
-                     'sqft','projected','rent','watertrash','pest','loan','payment',
+                     'sqft','rent','watertrash','pest','loan','payment',
                      'taxes','ins','repair','appraised','type','note',
                      'leaseStart','leaseEnd'];
 
@@ -889,7 +891,7 @@ function cloudShape(p){
 // column (migration), not to quietly skip the field and report a false "saved".
 // Self-healing is reserved for genuinely-optional extras (e.g. vacancy).
 var PROTECTED_COLUMNS = ['id','addr','city','contact','phone','beds','deposit',
-                         'sqft','projected','rent','watertrash','pest','loan',
+                         'sqft','rent','watertrash','pest','loan',
                          'payment','taxes','ins','repair','appraised','type','note'];
 
 function dropBadColumn(errMsg){
@@ -1405,6 +1407,25 @@ async function commitInlineEdit(input){
   // Capture the old value so we can revert if cloud rejects
   var oldVal = p[field];
   p[field] = val;
+
+  // Fields without their own cloud column are saved with the property extras.
+  if(META_FIELDS.indexOf(field) >= 0){
+    if(!supabase){ p[field] = oldVal; showToast('⚠ Not connected to cloud — try Sync'); renderAll(); return; }
+    var nm = JSON.parse(JSON.stringify(state.propMeta || {}));
+    nm[String(pid)] = nm[String(pid)] || {};
+    nm[String(pid)][field] = val;
+    var mr = await saveSetting('prop_meta', nm);
+    if(mr.ok){
+      state.propMeta = nm;
+      try { localStorage.setItem('cgt_prop_meta', JSON.stringify(nm)); } catch(e){}
+      showToast('✓ Saved to cloud');
+    } else {
+      p[field] = oldVal;
+      showToast('⚠ Save failed — '+fmtErr(mr.error));
+    }
+    renderAll();
+    return;
+  }
 
   // Cloud-first save — Supabase is the source of truth.
   // Only mirror to localStorage AFTER cloud accepts.
@@ -3231,7 +3252,8 @@ async function saveProperty() {
   if(!isLand) prop.type = mStr('m-type') || 'new';
   prop.note = mStr('m-note');
 
-  var meta = { ownerKept: mNum('m-ownerkept'), acquired: mStr('m-acquired'), rentStart: mStr('m-rentstart') };
+  var meta = { ownerKept: mNum('m-ownerkept'), acquired: mStr('m-acquired'), rentStart: mStr('m-rentstart'),
+               projected: prop.projected };
   if(!isLand) meta.fin = fin;
 
   modalBusy = true;
